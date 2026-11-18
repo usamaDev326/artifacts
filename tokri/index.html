@@ -90,3 +90,61 @@ const G = () => 1700 * k;
 const MAX_PULL = () => 150 * k;
 const POWER = 10.5;
 
+/* ---------------- Setup of a throw ---------------- */
+function newBall(){
+  ball = { x: gul.x, y: gul.y, vx: 0, vy: 0, r: 15 * k, rot: 0, spin: 0, squash: 0, state: 'rest', t: 0, rimHit: false, bounced: false, wall: false, scored: false, restT: 0 };
+}
+
+function placeBasket(){
+  const m = Math.max(38, 58 - Math.min(18, baskets * 0.9)) * k;
+  // keep the tokri inside what a full pull can actually reach (matters on small phones)
+  const v = MAX_PULL() * POWER, hMax = v * v / (2 * G()), range = v * v / G();
+  const minX = Math.max(gul.x + 260 * k, W * 0.5), maxX = Math.min(W - m - 30 * k, gul.x + range * 0.75);
+  const top = Math.max(H * 0.24, gul.y - hMax * 0.7), bottom = Math.max(top + 10, Math.min(H * 0.55, floorY - 200 * k));
+  wind = baskets >= 5 ? rnd(-1, 1) * Math.min(1, 0.35 + (baskets - 5) * 0.05) : 0;
+  let bx = 0, by = 0;
+  for (let tries = 0; tries < 40; tries++){
+    bx = rnd(Math.min(minX, maxX), maxX); by = rnd(top, bottom);
+    if (reachable(bx, by, m)) break;
+    if (tries > 25) wind *= 0.5;
+  }
+  const hang = rnd(70, 130) * k;
+  basket = { nx: bx, ny: by - hang, len: hang, m, d: m * 0.9, x: bx, y: by, vx: 0, ang: 0,
+             amp: baskets >= 10 ? Math.min(0.34, 0.1 + (baskets - 10) * 0.016) : 0, w: rnd(1.5, 2.1), ph: rnd(0, 6) };
+  updateBasket(0);
+}
+
+// is there a pull that drops the ball into this mouth from above (not a flat skim off the lip)?
+function reachable(bx, by, m){
+  const M = MAX_PULL(), h = 1 / 120, g = G(), wa = wind * 260 * k;
+  for (let ang = -1.5; ang <= 0.1; ang += 0.04) for (let pow = 0.3; pow <= 1; pow += 0.035){
+    const px = -Math.cos(ang) * pow * M, py = -Math.sin(ang) * pow * M;
+    let x = gul.x + px, y = gul.y + py, vx = -px * POWER, vy = -py * POWER;
+    for (let i = 0; i < 900; i++){
+      vy += g * h; vx += wa * h; const y0 = y; x += vx * h; y += vy * h;
+      if (y0 < by && y >= by){ if (vy > 0 && Math.abs(x - bx) < m * 0.4 && vy > Math.abs(vx) * 0.6) return true; break; }
+      if (y > floorY) break;
+    }
+  }
+  return false;
+}
+
+function updateBasket(dt){
+  const b = basket, th = b.amp * Math.sin(T * b.w + b.ph), px = b.x;
+  b.ang = th; b.x = b.nx + Math.sin(th) * b.len; b.y = b.ny + Math.cos(th) * b.len;
+  b.vx = dt > 0 ? (b.x - px) / dt : 0;
+}
+
+// tokri outline: left lip, bottom-left, bottom-right, right lip (tilted a little with the swing)
+function basketPts(){
+  const b = basket, c = Math.cos(b.ang * 0.5), s = Math.sin(b.ang * 0.5);
+  const rot = (x, y) => ({ x: b.x + x * c - y * s, y: b.y + x * s + y * c });
+  return [rot(-b.m, 0), rot(-b.m * 0.72, b.d), rot(b.m * 0.72, b.d), rot(b.m, 0)];
+}
+
+function reset(){
+  score = 0; streak = 0; lives = 3; baskets = 0; overT = 0; nextT = 0;
+  dust = []; bits = []; shouts = [];
+  placeBasket(); newBall(); state = 'ready'; hud();
+}
+
