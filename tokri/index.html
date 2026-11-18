@@ -397,3 +397,39 @@ function stepBall(dt){
   }
 }
 
+/* ---------------- Update ---------------- */
+function update(dt){
+  T += dt;
+  if (state === 'over') overT += dt;
+  updateBasket(dt);
+  ball.squash = Math.max(0, ball.squash - dt * 1.5);
+
+  if (ball.state === 'fly' || ball.state === 'in' || ball.state === 'dead'){
+    ball.t += dt;
+    stepBall(dt);
+    if (ball.state === 'fly'){
+      const sp = Math.hypot(ball.vx, ball.vy);
+      ball.restT = sp < 40 * k && ball.y > floorY - ball.r - 2 ? ball.restT + dt : 0;
+      if (ball.restT > 0.35 || ball.t > 7 || ball.y > H + 200 || ball.x < -150 || ball.x > W + 150) missBall();
+      // a close pass over the mouth gets an "ooo" from the crowd
+      else if (ball.vy > 0 && Math.abs(ball.x - basket.x) < basket.m * 2 && Math.abs(ball.y - basket.y) < basket.m * 1.2 && !ball.oohed){ ball.oohed = true; ooh(); }
+    }
+  }
+  updateCrowd(dt);
+  if (nextT > 0){
+    nextT -= dt;
+    if (nextT <= 0 && state !== 'over'){ if (ball.scored) placeBasket(); newBall(); hud(); }
+  }
+  if (aim.on && ball.state === 'rest'){
+    const p = pullVec(); ball.x = gul.x + p.x; ball.y = gul.y + p.y;
+    sound.pull(Math.hypot(p.x, p.y) / MAX_PULL());
+  }
+
+  for (const d of dust){ d.life -= dt; d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 40 * k * dt; }
+  dust = dust.filter(d => d.life > 0);
+  for (const b of bits){ b.life -= dt; b.vy += G() * 0.6 * dt; b.x += b.vx * dt; b.y += b.vy * dt; }
+  bits = bits.filter(b => b.life > 0);
+  for (const s of shouts) s.t += dt;
+  shouts = shouts.filter(s => s.t < 1.6);
+}
+
