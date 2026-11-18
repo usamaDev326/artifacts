@@ -318,3 +318,29 @@ function hud(){
   $('sWind').textContent = Math.abs(wind) < 0.05 ? 'hawa –' : `hawa ${wind > 0 ? '→' : '←'} ${Math.round(Math.abs(wind) * 20)}`;
 }
 
+/* ---------------- Input ---------------- */
+function local(e){ const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+cv.addEventListener('pointerdown', e => {
+  sound.init();
+  if (state === 'over'){ if (overT > 0.7) reset(); return; }
+  if (ball.state !== 'rest') return;
+  const p = local(e); cv.setPointerCapture(e.pointerId);
+  Object.assign(aim, { on: true, key: false, sx: p.x, sy: p.y, px: p.x, py: p.y }); cv.classList.add('aiming');
+});
+cv.addEventListener('pointermove', e => { if (!aim.on || aim.key) return; const p = local(e); aim.px = p.x; aim.py = p.y; });
+cv.addEventListener('pointerup', () => { if (aim.on && !aim.key) fire(); });
+cv.addEventListener('pointercancel', () => { aim.on = false; cv.classList.remove('aiming'); sound.pull(0); });
+addEventListener('keydown', e => {
+  const key = e.key.toLowerCase();
+  if (state === 'over'){ if ((key === ' ' || key === 'enter') && overT > 0.7){ e.preventDefault(); reset(); } return; }
+  if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown'].includes(key)){
+    e.preventDefault(); sound.init();
+    if (ball.state !== 'rest') return;
+    if (!aim.on){ aim.on = true; aim.key = true; }
+    if (key === 'arrowleft') aim.ang -= 0.04; if (key === 'arrowright') aim.ang += 0.04;
+    if (key === 'arrowup') aim.pow += 0.03; if (key === 'arrowdown') aim.pow -= 0.03;
+    aim.ang = clamp(aim.ang, -1.5, 0.2); aim.pow = clamp(aim.pow, 0.15, 1);
+  }
+  if (key === ' ' || key === 'enter'){ e.preventDefault(); sound.init(); if (aim.on && aim.key && ball.state === 'rest') fire(); else if (ball.state === 'rest'){ aim.on = true; aim.key = true; } }
+});
+
