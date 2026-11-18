@@ -344,3 +344,56 @@ addEventListener('keydown', e => {
   if (key === ' ' || key === 'enter'){ e.preventDefault(); sound.init(); if (aim.on && aim.key && ball.state === 'rest') fire(); else if (ball.state === 'rest'){ aim.on = true; aim.key = true; } }
 });
 
+/* ---------------- Physics ---------------- */
+function collideSeg(a, b, rest){
+  const abx = b.x - a.x, aby = b.y - a.y, len2 = abx * abx + aby * aby;
+  const t = clamp(((ball.x - a.x) * abx + (ball.y - a.y) * aby) / len2, 0, 1);
+  const px = a.x + abx * t, py = a.y + aby * t, dx = ball.x - px, dy = ball.y - py, d = Math.hypot(dx, dy), min = ball.r + 3 * k;
+  if (d >= min || d === 0) return null;
+  const nx = dx / d, ny = dy / d; ball.x = px + nx * min; ball.y = py + ny * min;
+  const vn = ball.vx * nx + ball.vy * ny;
+  if (vn >= 0) return null;
+  ball.vx -= (1 + rest) * vn * nx; ball.vy -= (1 + rest) * vn * ny;
+  const tx = -ny, ty = nx, vt = ball.vx * tx + ball.vy * ty;
+  ball.vx -= vt * 0.12 * tx; ball.vy -= vt * 0.12 * ty; ball.spin = vt / ball.r * 0.5;
+  return { v: -vn, end: t === 0 || t === 1 };
+}
+
+function stepBall(dt){
+  const sub = 4, h = dt / sub;
+  for (let s = 0; s < sub; s++){
+    const prevY = ball.y;
+    ball.vy += G() * h; ball.vx += wind * 260 * k * h;
+    ball.x += ball.vx * h; ball.y += ball.vy * h;
+    ball.rot += ball.spin * h;
+
+    // tokri: lips clang like a rim, sides rustle
+    const p = basketPts();
+    for (let i = 0; i < 3; i++){
+      const hit = collideSeg(p[i], p[i + 1], ball.scored ? 0.2 : 0.45);
+      if (hit && hit.v > 40 * k){
+        if (!ball.scored){ ball.rimHit = true; if (ball.state === 'fly') ooh();hit.end ? sound.rim(hit.v / (900 * k)) : sound.thud(hit.v / (900 * k)); }
+        ball.squash = Math.min(0.25, hit.v / (3000 * k));
+      }
+    }
+    if (!ball.scored && ball.state === 'fly' && prevY < Math.min(p[0].y, p[3].y) && ball.y >= Math.min(p[0].y, p[3].y) && ball.x > p[0].x + ball.r * 0.2 && ball.x < p[3].x - ball.r * 0.2 && ball.vy > 0) scoreBasket();
+
+    // floor and side walls
+    if (ball.y + ball.r > floorY && ball.vy > 0){
+      ball.y = floorY - ball.r;
+      if (ball.vy > 60 * k){
+        sound.thud(ball.vy / (1400 * k)); ball.squash = Math.min(0.3, ball.vy / (2500 * k));
+        if (ball.state === 'fly') ball.bounced = true;
+        for (let i = 0; i < (reduceMotion ? 2 : 6); i++) dust.push({ x: ball.x + rnd(-10, 10) * k, y: floorY, vx: rnd(-60, 60) * k, vy: rnd(-60, -20) * k, life: rnd(.3, .6) });
+      }
+      ball.vy *= -0.55; ball.vx *= 0.86; ball.spin = ball.vx / ball.r;
+    }
+    if (ball.x - ball.r < 0){ ball.x = ball.r; ball.vx = Math.abs(ball.vx) * 0.6; }
+    if (ball.x + ball.r > W){
+      ball.x = W - ball.r;
+      if (ball.vx > 80 * k){ sound.thud(ball.vx / (1400 * k)); if (ball.state === 'fly') ball.wall = true; for (let i = 0; i < 5; i++) dust.push({ x: W, y: ball.y + rnd(-10, 10), vx: rnd(-80, -20) * k, vy: rnd(-40, 40) * k, life: rnd(.3, .6) }); }
+      ball.vx = -Math.abs(ball.vx) * 0.6;
+    }
+  }
+}
+
