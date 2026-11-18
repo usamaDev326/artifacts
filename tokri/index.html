@@ -433,3 +433,150 @@ function update(dt){
   shouts = shouts.filter(s => s.t < 1.6);
 }
 
+/* ---------------- Drawing ---------------- */
+function drawWorld(){
+  // open sky
+  const g = ctx.createLinearGradient(0, 0, 0, floorY);
+  g.addColorStop(0, '#7cc8f0'); g.addColorStop(0.65, '#c9ecfb'); g.addColorStop(1, '#fff0d4');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, floorY);
+  const sx = Math.max(60 * k, wallX - 110 * k), sy = H * 0.17;
+  const sg = ctx.createRadialGradient(sx, sy, 4, sx, sy, 110 * k); sg.addColorStop(0, 'rgba(255,236,170,.9)'); sg.addColorStop(1, 'rgba(255,236,170,0)');
+  ctx.fillStyle = sg; ctx.fillRect(sx - 110 * k, sy - 110 * k, 220 * k, 220 * k);
+  ctx.fillStyle = '#ffe08a'; ctx.beginPath(); ctx.arc(sx, sy, 26 * k, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.85)';
+  for (const c of clouds){
+    const x = ((c.x + T * c.v) % (W + 300)) - 150;
+    ctx.beginPath(); ctx.ellipse(x, c.y, 46 * c.s, 15 * c.s, 0, 0, Math.PI * 2); ctx.ellipse(x + 30 * c.s, c.y - 10 * c.s, 30 * c.s, 15 * c.s, 0, 0, Math.PI * 2); ctx.ellipse(x - 26 * c.s, c.y - 6 * c.s, 24 * c.s, 12 * c.s, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  // a patang far away
+  { const kx = W * 0.3 + Math.sin(T * 0.5) * 30 * k, ky = H * 0.22 + Math.sin(T * 0.9) * 10 * k;
+    ctx.strokeStyle = 'rgba(43,38,34,.25)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(kx, ky + 9 * k); ctx.quadraticCurveTo(kx - 40 * k, ky + 120 * k, kx - 90 * k, floorY - 40 * k); ctx.stroke();
+    ctx.save(); ctx.translate(kx, ky); ctx.rotate(Math.sin(T * 1.3) * 0.15);
+    ctx.fillStyle = '#e76f51'; ctx.beginPath(); ctx.moveTo(0, -11 * k); ctx.lineTo(9 * k, 0); ctx.lineTo(0, 10 * k); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#e9c46a'; ctx.beginPath(); ctx.moveTo(0, -11 * k); ctx.lineTo(-9 * k, 0); ctx.lineTo(0, 10 * k); ctx.closePath(); ctx.fill(); ctx.restore(); }
+  // rooftops of the mohalla in the distance
+  ctx.fillStyle = 'rgba(110,135,170,.13)';
+  for (const b of skyline){ ctx.fillRect(b.x, floorY - b.h, b.w, b.h); if (b.tank) ctx.fillRect(b.x + b.w * 0.3, floorY - b.h - 14 * k, 18 * k, 14 * k); }
+
+  // bijli ka khamba and the jhandiyan strung to the wall
+  const px = Math.max(16 * k, gul.x - 48 * k), top = wallTop - 26 * k;
+  const pg = ctx.createLinearGradient(px - 4 * k, 0, px + 4 * k, 0); pg.addColorStop(0, '#b3b0aa'); pg.addColorStop(1, '#6f6c67');
+  ctx.fillStyle = pg; ctx.fillRect(px - 4 * k, top, 8 * k, floorY - top);
+  ctx.fillStyle = '#7d7a75'; ctx.fillRect(px - 16 * k, top + 8 * k, 32 * k, 4 * k);
+  ctx.fillStyle = 'rgba(90,55,25,.22)'; ctx.beginPath(); ctx.ellipse(px + 14 * k, floorY + 4 * k, 18 * k, 4 * k, 0, 0, Math.PI * 2); ctx.fill();
+  const ax = px, ay = top + 10 * k, bx = wallX + 4 * k, by = wallTop + 4 * k, sag = 60 * k;
+  ctx.strokeStyle = 'rgba(43,38,34,.55)'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo((ax + bx) / 2, Math.max(ay, by) + sag, bx, by); ctx.stroke();
+  const n = Math.max(4, Math.floor((bx - ax) / (38 * k)));
+  for (let i = 1; i < n; i++){
+    const t = i / n, x = (1 - t) * (1 - t) * ax + 2 * (1 - t) * t * (ax + bx) / 2 + t * t * bx, y = (1 - t) * (1 - t) * ay + 2 * (1 - t) * t * (Math.max(ay, by) + sag) + t * t * by;
+    const fl = Math.sin(T * 6 + i) * 3 * k + wind * 6 * k;
+    ctx.fillStyle = BUNT[i % BUNT.length]; ctx.beginPath(); ctx.moveTo(x - 7 * k, y); ctx.lineTo(x + 7 * k, y); ctx.lineTo(x + fl, y + 15 * k); ctx.closePath(); ctx.fill();
+  }
+
+  // the painted gali wall where the tokri hangs
+  // the wall is a block: its left end and the parapet top recede up-left, so it reads as solid brick
+  const dep = 16 * k;
+  ctx.fillStyle = '#d98f63'; ctx.beginPath(); ctx.moveTo(wallX, wallTop); ctx.lineTo(wallX - dep, wallTop - dep); ctx.lineTo(wallX - dep, floorY - dep * 0.4); ctx.lineTo(wallX, floorY); ctx.closePath(); ctx.fill();
+  const wg = ctx.createLinearGradient(wallX, 0, W, 0); wg.addColorStop(0, '#f2b98f'); wg.addColorStop(0.25, '#f7c59f'); wg.addColorStop(1, '#f9cfac');
+  ctx.fillStyle = wg; ctx.fillRect(wallX, wallTop, W - wallX, floorY - wallTop);
+  ctx.fillStyle = '#f6c8a4'; ctx.beginPath(); ctx.moveTo(wallX - 4 * k, wallTop - 4 * k); ctx.lineTo(wallX - 4 * k - dep, wallTop - 4 * k - dep); ctx.lineTo(W + 10, wallTop - 4 * k - dep); ctx.lineTo(W + 10, wallTop - 4 * k); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#e9a97c'; ctx.fillRect(wallX - 4 * k, wallTop - 4 * k, W - wallX + 8 * k, 12 * k);
+  ctx.fillStyle = 'rgba(120,60,30,.18)'; ctx.fillRect(wallX - 4 * k, wallTop + 8 * k, W - wallX + 8 * k, 4 * k);
+  ctx.fillStyle = '#5fb3a6'; ctx.fillRect(wallX, floorY - 46 * k, W - wallX, 14 * k);
+  ctx.fillStyle = 'rgba(43,38,34,.08)'; ctx.fillRect(wallX, wallTop + 8 * k, 6 * k, floorY - wallTop - 8 * k);
+  if (W - wallX > 280 * k){
+    const wx = W - 110 * k, wy = wallTop + 50 * k;
+    ctx.fillStyle = '#2f8f87'; ctx.fillRect(wx, wy, 70 * k, 90 * k);
+    ctx.fillStyle = '#bfe9e5'; ctx.fillRect(wx + 6 * k, wy + 6 * k, 58 * k, 78 * k);
+    ctx.strokeStyle = '#2f8f87'; ctx.lineWidth = 2;
+    ctx.beginPath(); for (let i = 1; i < 4; i++){ ctx.moveTo(wx + 6 * k + i * 14.5 * k, wy + 6 * k); ctx.lineTo(wx + 6 * k + i * 14.5 * k, wy + 84 * k); } ctx.stroke();
+    ctx.fillStyle = 'rgba(43,38,34,.12)'; ctx.fillRect(wx - 4 * k, wy + 90 * k, 78 * k, 5 * k);
+  }
+  ctx.strokeStyle = 'rgba(43,38,34,.09)'; ctx.lineWidth = 1;
+  for (const c of cracks){ ctx.beginPath(); ctx.moveTo(c[0].x, c[0].y); for (const p of c) ctx.lineTo(p.x, p.y); ctx.stroke(); }
+  // chalk wickets from the last street-cricket match
+  ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 2.5 * k; ctx.lineCap = 'round';
+  const cx = wallX + 34 * k, cy = floorY - 52 * k;
+  ctx.beginPath(); for (let i = 0; i < 3; i++){ ctx.moveTo(cx + i * 9 * k, cy); ctx.lineTo(cx + i * 9 * k, cy - 46 * k); } ctx.moveTo(cx - 3 * k, cy - 48 * k); ctx.lineTo(cx + 21 * k, cy - 48 * k); ctx.stroke();
+  // big faint chalk score on the wall
+  ctx.save(); ctx.textAlign = 'center'; ctx.font = `${Math.min((W - wallX) * 0.6, H * 0.4)}px "Rozha One", Georgia, serif`;
+  ctx.fillStyle = 'rgba(43,38,34,.06)'; ctx.fillText(score, wallX + (W - wallX) / 2, floorY - 70 * k); ctx.restore();
+
+  // the gali floor in perspective: hazy far edge, paving lines running to a vanishing point
+  const gg = ctx.createLinearGradient(0, floorY, 0, H); gg.addColorStop(0, '#d9bf8c'); gg.addColorStop(1, '#f1ddb3');
+  ctx.fillStyle = gg; ctx.fillRect(0, floorY, W, H - floorY);
+  ctx.save(); ctx.beginPath(); ctx.rect(0, floorY, W, H - floorY); ctx.clip();
+  const vx = W * 0.5, vy = floorY - H * 0.6;
+  ctx.strokeStyle = 'rgba(120,85,40,.14)'; ctx.lineWidth = 1;
+  for (let x = -W; x < W * 2; x += 90 * k){ ctx.beginPath(); ctx.moveTo(vx + (x - vx) * ((floorY - vy) / (H - vy)), floorY); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let i = 1; i < 6; i++){ const y = floorY + (H - floorY) * Math.pow(i / 6, 1.6); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  ctx.restore();
+  const ao = ctx.createLinearGradient(0, floorY, 0, floorY + 14 * k); ao.addColorStop(0, 'rgba(90,55,25,.3)'); ao.addColorStop(1, 'rgba(90,55,25,0)');
+  ctx.fillStyle = ao; ctx.fillRect(wallX - dep, floorY, W - wallX + dep, 14 * k);
+  ctx.fillStyle = 'rgba(43,38,34,.16)'; ctx.fillRect(0, floorY, W, 1.5);
+  ctx.fillStyle = 'rgba(90,60,30,.18)'; for (const p of pebbles){ ctx.beginPath(); ctx.ellipse(p.x, p.y, p.s, p.s * 0.5, 0, 0, Math.PI * 2); ctx.fill(); }
+}
+
+function drawPerson(p){
+  const s = p.s, look = clamp((ball.x - p.x) / 300, -1, 1), up = clamp((ball.y - (p.y - 60 * s)) / 300, -1, 1);
+  const jump = p.mood === 'cheer' && !p.sit ? Math.abs(Math.sin((T + p.ph) * 11)) * 8 * s : p.mood === 'idle' ? Math.sin(T * 2 + p.ph) * 0.8 * s : 0;
+  if (!p.sit){   // shadow stays on the ground, shrinking as they jump
+    ctx.fillStyle = `rgba(90,55,25,${0.25 - jump / (60 * s)})`; ctx.beginPath(); ctx.ellipse(p.x + 6 * s, p.y, 15 * s - jump * 0.5, 4 * s, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.save(); ctx.translate(p.x, p.y - jump);
+  const bodyTop = p.sit ? -26 * s : -50 * s;
+  // legs
+  ctx.fillStyle = p.pants;
+  if (p.sit){ const sw = Math.sin(T * 3 + p.ph) * 3 * s; ctx.fillRect(-7 * s + sw * 0.3, 2 * s, 5 * s, 20 * s); ctx.fillRect(2 * s - sw * 0.3, 2 * s, 5 * s, 20 * s); ctx.fillStyle = '#3a2a20'; ctx.fillRect(-8 * s + sw * 0.3, 20 * s, 7 * s, 4 * s); ctx.fillRect(1 * s - sw * 0.3, 20 * s, 7 * s, 4 * s); }
+  else { ctx.fillRect(-7 * s, -21 * s, 5.5 * s, 21 * s); ctx.fillRect(1.5 * s, -21 * s, 5.5 * s, 21 * s); }
+  // kurta
+  ctx.fillStyle = p.shirt; ctx.beginPath(); ctx.roundRect(-11 * s, bodyTop, 22 * s, (p.sit ? 28 : 32) * s, 7 * s); ctx.fill();
+  const bs = ctx.createLinearGradient(-11 * s, 0, 11 * s, 0); bs.addColorStop(0, 'rgba(255,255,255,.22)'); bs.addColorStop(0.45, 'rgba(255,255,255,0)'); bs.addColorStop(1, 'rgba(40,20,10,.25)');
+  ctx.fillStyle = bs; ctx.fill();
+  // arms by mood
+  const wave = Math.sin((T + p.ph) * 14) * 4 * s;
+  const hands = p.mood === 'cheer' ? [[-17 * s, bodyTop - 20 * s + wave], [17 * s, bodyTop - 20 * s - wave]]
+              : p.mood === 'ooh' ? [[-5 * s, bodyTop - 7 * s], [5 * s, bodyTop - 7 * s]]
+              : p.mood === 'sad' ? [[-8 * s, bodyTop - 17 * s], [8 * s, bodyTop - 17 * s]]
+              : [[-13 * s, bodyTop + 25 * s + Math.sin(T * 2 + p.ph) * s], [13 * s, bodyTop + 25 * s - Math.sin(T * 2 + p.ph) * s]];
+  ctx.strokeStyle = p.shirt; ctx.lineWidth = 5 * s; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-9 * s, bodyTop + 5 * s); ctx.lineTo(hands[0][0], hands[0][1]); ctx.moveTo(9 * s, bodyTop + 5 * s); ctx.lineTo(hands[1][0], hands[1][1]); ctx.stroke();
+  ctx.fillStyle = p.skin; for (const h of hands){ ctx.beginPath(); ctx.arc(h[0], h[1], 2.8 * s, 0, Math.PI * 2); ctx.fill(); }
+  if (p.flag && p.mood !== 'sad'){
+    const [hx, hy] = hands[1]; ctx.strokeStyle = '#6b4b2a'; ctx.lineWidth = 1.5 * s; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx, hy - 22 * s); ctx.stroke();
+    const fw = Math.sin(T * 8 + p.ph) * 3 * s; ctx.fillStyle = p.flagC; ctx.beginPath(); ctx.moveTo(hx, hy - 22 * s); ctx.lineTo(hx + 14 * s, hy - 18 * s + fw); ctx.lineTo(hx, hy - 13 * s); ctx.closePath(); ctx.fill();
+  }
+  // head, hair, hat and a face that watches the ball
+  const hy = bodyTop - 10 * s, hx = look * 1.5 * s;
+  ctx.fillStyle = p.skin; ctx.beginPath(); ctx.arc(hx, hy, 9.5 * s, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = p.hair; ctx.beginPath(); ctx.arc(hx, hy - 1 * s, 9.6 * s, Math.PI * 1.05, Math.PI * 1.95); ctx.fill();
+  if (p.hat === 'topi'){ ctx.fillStyle = '#f7f3ea'; ctx.beginPath(); ctx.ellipse(hx, hy - 6 * s, 8.5 * s, 5 * s, 0, Math.PI, 0); ctx.fill(); }
+  else if (p.hat === 'cap'){ ctx.fillStyle = p.capC; ctx.beginPath(); ctx.arc(hx, hy - 3 * s, 9.8 * s, Math.PI, 0); ctx.fill(); ctx.fillRect(hx + (look >= 0 ? 4 : -14) * s, hy - 4 * s, 10 * s, 3 * s); }
+  else if (p.hat === 'dupatta'){ ctx.fillStyle = p.capC; ctx.beginPath(); ctx.arc(hx, hy - 1 * s, 11 * s, Math.PI * 0.95, Math.PI * 2.05); ctx.lineTo(hx + 11 * s, hy + 10 * s); ctx.lineTo(hx + 7 * s, hy + 10 * s); ctx.lineTo(hx + 8 * s, hy); ctx.lineTo(hx - 8 * s, hy); ctx.lineTo(hx - 7 * s, hy + 10 * s); ctx.lineTo(hx - 11 * s, hy + 10 * s); ctx.closePath(); ctx.fill(); }
+  const hs = ctx.createRadialGradient(hx - 3 * s, hy - 4 * s, 1, hx, hy, 11 * s); hs.addColorStop(0, 'rgba(255,255,255,.18)'); hs.addColorStop(0.6, 'rgba(255,255,255,0)'); hs.addColorStop(1, 'rgba(40,20,10,.22)');
+  ctx.fillStyle = hs; ctx.beginPath(); ctx.arc(hx, hy, 10 * s, 0, Math.PI * 2); ctx.fill();
+  const ex = hx + look * 2.5 * s, ey = hy + up * 1.5 * s;
+  ctx.fillStyle = '#1b1b1b'; ctx.beginPath(); ctx.arc(ex - 3.2 * s, ey, 1.3 * s, 0, Math.PI * 2); ctx.arc(ex + 3.2 * s, ey, 1.3 * s, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#5a2a1e'; ctx.fillStyle = '#7a2e22'; ctx.lineWidth = 1.2 * s; ctx.beginPath();
+  if (p.mood === 'cheer'){ ctx.arc(ex, ey + 3.5 * s, 3 * s, 0, Math.PI); ctx.fill(); }
+  else if (p.mood === 'ooh'){ ctx.arc(ex, ey + 4.5 * s, 1.8 * s, 0, Math.PI * 2); ctx.fill(); }
+  else if (p.mood === 'sad'){ ctx.arc(ex, ey + 6.5 * s, 2.6 * s, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); }
+  else { ctx.arc(ex, ey + 3 * s, 2.2 * s, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke(); }
+  ctx.restore();
+}
+
+function drawBubbles(){
+  for (const b of bubbles){
+    if (b.t < 0) continue;
+    const p = b.p, a = b.t < 0.12 ? b.t / 0.12 : 1 - Math.max(0, (b.t - 1.1) / 0.4);
+    ctx.save(); ctx.globalAlpha = a; ctx.font = `600 ${Math.round(12 * Math.max(0.9, k))}px "IBM Plex Mono", monospace`; ctx.textAlign = 'center';
+    const w = ctx.measureText(b.text).width + 14, h = 22, x = clamp(p.x, w / 2 + 4, W - w / 2 - 4), y = p.y - (p.sit ? 48 : 78) * p.s - 16 - b.t * 6;
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(x - w / 2, y - h, w, h, 8); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(p.x - 4, y - 0.5); ctx.lineTo(p.x, y + 7); ctx.lineTo(p.x + 4, y - 0.5); ctx.fill();
+    ctx.fillStyle = INK; ctx.fillText(b.text, x, y - 7);
+    ctx.restore();
+  }
+}
+
