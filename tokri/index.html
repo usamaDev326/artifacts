@@ -263,3 +263,58 @@ const CHEERS = ['Wah!', 'Shabash!', 'Ek aur!', 'Kya shot hai!', 'Zabardast!', 'C
 const IDLE = ['Chalao bhai!', 'Dhyan se!', 'Tokri idhar hai!', 'Zor se!', 'Aaram se…'];
 const pickOf = a => a[Math.floor(Math.random() * a.length)];
 
+/* ---------------- Tamashai (the crowd) ---------------- */
+const SKIN = ['#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#ffdbac'];
+const HAIR = ['#2b1d14', '#1b1b1b', '#4a3123', '#6b4b2a'];
+const PANTS = ['#3d405b', '#5b5f97', '#2f3e46', '#6d597a', '#e9e3d5'];
+let crowd = [], bubbles = [], chatterT = 4, oohT = 0;
+
+function makePerson(x, y, s, sit){
+  const hats = ['none', 'none', 'topi', 'cap', 'dupatta'];
+  return { x, y, s, sit, shirt: pickOf(BUNT), pants: pickOf(PANTS), skin: pickOf(SKIN), hair: pickOf(HAIR), hat: pickOf(hats),
+           capC: pickOf(BUNT), flag: Math.random() < 0.22, flagC: pickOf(BUNT), ph: rnd(0, 6), mood: 'idle', moodT: 0, pending: null };
+}
+
+function buildCrowd(){
+  crowd = [];
+  // a few tamashai with room between them, not a wall of people
+  const n = clamp(Math.round((W - gul.x) / (170 * k)), 3, 7), x0 = gul.x + 90 * k, span = W - 40 * k - x0;
+  for (let i = 0; i < n; i++) crowd.push(makePerson(x0 + span * (i + rnd(0.2, 0.8)) / n, floorY + 14 * k, k * rnd(0.82, 0.95) * (Math.random() < 0.3 ? 0.75 : 1), false));
+  const roofN = 2;
+  for (let i = 0; i < roofN; i++) crowd.push(makePerson(wallX + (W - wallX) * (0.2 + i * 0.6 / Math.max(1, roofN - 1)) + rnd(-15, 15) * k, wallTop, k * 0.72, true));
+}
+
+function crowdReact(mood, dur){ for (const p of crowd) p.pending = { mood, t: rnd(0, 0.28), dur: dur * rnd(0.8, 1.2) }; }
+
+function say(text, delay = 0){
+  if (!crowd.length) return;
+  const p = pickOf(crowd);
+  bubbles.push({ p, text, t: -delay });
+}
+
+function updateCrowd(dt){
+  for (const p of crowd){
+    if (p.pending){ p.pending.t -= dt; if (p.pending.t <= 0){ p.mood = p.pending.mood; p.moodT = p.pending.dur; p.pending = null; } }
+    if (p.moodT > 0){ p.moodT -= dt; if (p.moodT <= 0) p.mood = 'idle'; }
+  }
+  for (const b of bubbles) b.t += dt;
+  bubbles = bubbles.filter(b => b.t < 1.5);
+  oohT -= dt;
+  // the crowd chatters while you take your time aiming
+  chatterT -= dt;
+  if (chatterT <= 0 && ball.state === 'rest' && state !== 'over'){ say(Math.abs(wind) > 0.3 && Math.random() < 0.5 ? 'Hawa dekho!' : pickOf(IDLE)); chatterT = rnd(5, 9); }
+}
+
+function ooh(){
+  if (oohT > 0) return; oohT = 1.2;
+  sound.crowd('ooh');
+  for (const p of crowd) if (p.mood === 'idle') p.pending = { mood: 'ooh', t: rnd(0, 0.15), dur: rnd(0.7, 1) };
+}
+
+function hud(){
+  $('sScore').textContent = score; $('sBest').textContent = best;
+  $('sStreak').textContent = streak > 1 ? '×' + Math.min(streak, 5) : '–';
+  $('sLives').textContent = '●'.repeat(Math.max(0, lives)) + '○'.repeat(Math.max(0, 3 - lives));
+  $('sWind').textContent = Math.abs(wind) < 0.05 ? 'hawa –' : `hawa ${wind > 0 ? '→' : '←'} ${Math.round(Math.abs(wind) * 20)}`;
+}
+
