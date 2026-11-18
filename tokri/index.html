@@ -202,3 +202,64 @@ $('soundBtn').addEventListener('click', e => {
   sound.init(); const on = sound.toggle(); e.currentTarget.textContent = 'sound: ' + (on ? 'on' : 'off'); e.currentTarget.setAttribute('aria-pressed', on);
 });
 
+/* ---------------- Game flow ---------------- */
+const STREAK_SHOUTS = { 3: ['Shabash!', 'شاباش'], 5: ['Kya baat hai!', 'کیا بات ہے'], 8: ['Chha gaye!', 'چھا گئے'], 12: ['Ustad!', 'استاد'], 16: ['Gali ka badshah!', 'گلی کا بادشاہ'] };
+
+function pullVec(){
+  if (aim.key){ const p = aim.pow * MAX_PULL(); return { x: -Math.cos(aim.ang) * p, y: -Math.sin(aim.ang) * p }; }
+  let dx = aim.px - aim.sx, dy = aim.py - aim.sy; const d = Math.hypot(dx, dy), m = MAX_PULL();
+  if (d > m){ dx *= m / d; dy *= m / d; }
+  return { x: dx, y: dy };
+}
+
+function fire(){
+  const p = pullVec(), d = Math.hypot(p.x, p.y);
+  aim.on = false; aim.key = false; cv.classList.remove('aiming'); sound.pull(0);
+  if (d < 14 * k){ ball.x = gul.x; ball.y = gul.y; return; }
+  ball.x = gul.x + p.x; ball.y = gul.y + p.y;
+  ball.vx = -p.x * POWER; ball.vy = -p.y * POWER; ball.spin = -p.x * 0.05;
+  ball.state = 'fly'; ball.t = 0;
+  if (state === 'ready') state = 'play';
+  sound.fire(d / MAX_PULL());
+}
+
+function scoreBasket(){
+  ball.scored = true; ball.state = 'in';
+  streak++; baskets++;
+  const bonus = [];
+  if (!ball.rimHit) bonus.push(['Seedha andar!', 'سیدھا اندر']);
+  if (ball.bounced) bonus.push(['Tappa shot!', 'ٹپا']);
+  if (ball.wall) bonus.push(['Deewar se!', 'دیوار سے']);
+  const mult = Math.min(streak, 5), pts = (1 + bonus.length) * mult;
+  score += pts;
+  const pts0 = basketPts();
+  for (let i = 0; i < (reduceMotion ? 8 : 26); i++) bits.push({ x: basket.x + rnd(-basket.m, basket.m), y: basket.y, vx: rnd(-160, 160) * k, vy: rnd(-380, -120) * k, life: rnd(.5, 1.1), c: BUNT[Math.floor(Math.random() * BUNT.length)] });
+  shouts.push({ x: basket.x, y: pts0[0].y - 30 * k, t: 0, text: '+' + pts + (mult > 1 ? `  ×${mult}` : ''), small: true });
+  const big = STREAK_SHOUTS[streak] || bonus[0];
+  if (big) shouts.push({ x: basket.x, y: pts0[0].y - 70 * k, t: -0.15, text: big[0], ur: big[1] });
+  sound.rustle(); sound.cheer(streak); sound.crowd('cheer');
+  crowdReact('cheer', 1.5 + Math.min(streak, 6) * 0.12);
+  say(!ball.rimHit ? 'Seedha andar!' : pickOf(CHEERS)); if (streak >= 3 || bonus.length) say(pickOf(CHEERS), 0.35);
+  nextT = 1.0;
+  hud();
+}
+
+function missBall(){
+  if (ball.state !== 'fly') return;
+  ball.state = 'dead'; lives--; streak = 0; sound.miss(); sound.crowd('groan');
+  crowdReact('sad', 1.4);
+  if (lives <= 0){
+    state = 'over'; overT = 0;
+    if (score > best){ best = score; try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) {} }
+    setTimeout(() => sound.over(), 250);
+  } else {
+    say(pickOf(MISSES));
+    nextT = 0.8;
+  }
+  hud();
+}
+const MISSES = ['Arey yaar…', 'Bas thora sa!', 'Uff!', 'Koi baat nahi!', 'Hai hai!'];
+const CHEERS = ['Wah!', 'Shabash!', 'Ek aur!', 'Kya shot hai!', 'Zabardast!', 'Chha gaye!', 'Waah ustad!'];
+const IDLE = ['Chalao bhai!', 'Dhyan se!', 'Tokri idhar hai!', 'Zor se!', 'Aaram se…'];
+const pickOf = a => a[Math.floor(Math.random() * a.length)];
+
