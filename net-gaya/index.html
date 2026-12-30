@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Net Gaya</title>
+<title>Offline Dino</title>
 <style>
 /* Everything is drawn in code on one canvas. No fonts, images or requests, so it runs with the net gone. */
 html,body{height:100%;margin:0;overflow:hidden;background:#e9e9e9}
@@ -14,7 +14,7 @@ button:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
 </style>
 </head>
 <body>
-<canvas id="c" role="img" aria-label="Net Gaya: endless runner. Jump with space or tap, duck with the down arrow or by swiping down."></canvas>
+<canvas id="c" role="img" aria-label="Offline Dino: endless runner. Jump with space or tap, duck with the down arrow or by swiping down."></canvas>
 <button id="snd" type="button" aria-pressed="true">Sound on</button>
 <script>
 (() => {
@@ -461,8 +461,8 @@ function drawHud(){
   text(score(), VW - m, m + 7, 15, '#fff', 1, INK); if (best && state !== 'over') text('Best ' + best, VW - m, m + 19.5, 7, '#fff', 1, INK);
 
   if (state === 'ready'){
-    const t = fit('Net Gaya', 40, VW - 30), y = GY * 0.32;
-    text('Net Gaya', cx, y, t, '#fff', 0.5, INK); text('The internet is down. Run!', cx, y + t * 0.5 + 9, 10, '#fff', 0.5, INK);
+    const t = fit('Offline Dino', 40, VW - 30), y = GY * 0.32;
+    text('Offline Dino', cx, y, t, '#fff', 0.5, INK); text('The internet is down. Run!', cx, y + t * 0.5 + 9, 10, '#fff', 0.5, INK);
     text(coarse ? 'Tap to start' : 'Press space', cx, y + t * 0.5 + 25, 11 + Math.sin(T * 5) * 0.5, GOLD, 0.5, INK);
     const s = coarse ? 'Tap: jump  •  Tap again: double jump  •  Swipe down: duck' : 'Space: jump  •  Space again: double jump  •  Down: duck'; text(s, cx, GY + (VH - GY) * 0.42, fit(s, 7.5, VW - 16), INK, 0.5);
   }
