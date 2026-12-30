@@ -85,16 +85,16 @@ button.chip:hover{border-color:var(--torch)}
 
 <div class="hud tr">
   <div class="card">
-    <h3>Ammi ki list <small lang="ur">امی کی لسٹ</small></h3>
+    <h3>Mum's list <small lang="ur">امی کی لسٹ</small></h3>
     <ul class="list" id="hList"></ul>
     <div class="meter"><div class="lab"><span>torch</span><span id="hBattTxt">100%</span></div><div class="bar"><i id="hBatt"></i></div></div>
-    <div class="meter itch"><div class="lab"><span>machar ki khaarish</span><span id="hItchTxt">0%</span></div><div class="bar"><i id="hItch" style="width:0%"></i></div></div>
+    <div class="meter itch"><div class="lab"><span>mosquito bites</span><span id="hItchTxt">0%</span></div><div class="bar"><i id="hItch" style="width:0%"></i></div></div>
   </div>
 </div>
 
-<div class="hud bl"><div class="hint"><b>move</b> the torch · <b>tap</b> an item when it's in the light · <b>tap</b> mosquitoes to swat · find <b>cells</b> for the torch, <b>mombatti + maachis</b> for a candle</div></div>
+<div class="hud bl"><div class="hint"><b>move</b> the torch · <b>tap</b> an item when it's in the light · <b>tap</b> mosquitoes to swat · find <b>batteries</b> for the torch, <b>candle + matches</b> for more light</div></div>
 
-<div class="rotate">Phone ko tircha (landscape) karein, kamra bara dikhega</div>
+<div class="rotate">Turn your phone sideways for a bigger view of the room</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -118,13 +118,13 @@ const store = { get(k, d){ try { const v = localStorage.getItem(k); return v == 
 /* ================= Items ================= */
 // Required items come from this pool; bonus items help.
 const POOL = [
-  { key:'remote', name:'TV remote' }, { key:'charger', name:'Mobile charger' }, { key:'keys', name:'Chaabiyan' },
-  { key:'glasses', name:'Abbu ka chashma' }, { key:'chappal', name:'Chappal' }, { key:'dawai', name:'Ammi ki dawai' },
-  { key:'tasbeeh', name:'Tasbeeh' }, { key:'fork', name:'Pateele ka dhakkan' },
+  { key:'remote', name:'TV remote' }, { key:'charger', name:'Mobile charger' }, { key:'keys', name:'Keys' },
+  { key:'glasses', name:'Dad\'s glasses' }, { key:'chappal', name:'Slippers' }, { key:'dawai', name:'Mum\'s medicine' },
+  { key:'tasbeeh', name:'Prayer beads' }, { key:'fork', name:'Pot lid' },
 ];
 const BONUS = [
-  { key:'cells', name:'Torch ke cells', bonus:true }, { key:'cells', name:'Torch ke cells', bonus:true },
-  { key:'candle', name:'Mombatti', bonus:true }, { key:'match', name:'Maachis', bonus:true }, { key:'pankha', name:'Haath ka pankha', bonus:true },
+  { key:'cells', name:'Torch batteries', bonus:true }, { key:'cells', name:'Torch batteries', bonus:true },
+  { key:'candle', name:'Candle', bonus:true }, { key:'match', name:'Matches', bonus:true }, { key:'pankha', name:'Hand fan', bonus:true },
 ];
 const SPOTS = [[150,505],[255,420],[438,335],[600,332],[478,507],[705,482],[835,488],[700,200],[215,335],[560,205],[96,470],[955,520],[640,548],[330,555],[790,290],[60,540],[700,555],[905,545],[350,470],[620,470],[175,548],[520,560]];
 
@@ -218,14 +218,14 @@ function hidePanel(){ $('ov').hidden = true; }
 
 function introPanel(){
   showPanel(`<h1>Load Shedding</h1><p class="ur" lang="ur">بجلی کسی بھی وقت جا سکتی ہے</p>
-    <p>Raat ke 8 baje hain. Ammi ne cheezon ki list thama di hai, aur bijli ka koi bharosa nahi.</p>
-    <ul><li><b>Torch</b> se andhera kamra chhaano aur list ki cheezein tap karo.</li>
-    <li>Battery khatam ho rahi hai. <b>Cells</b> dhoondo.</li>
-    <li><b>Mombatti + maachis</b> dono milein to mombatti jal jayegi.</li>
-    <li><b>Machar</b> roshni ki taraf aate hain. Tap karke maaro, warna khaarish.</li>
-    <li>Bijli wapas aane se pehle list poori karo.</li></ul>
-    <p><b style="color:var(--torch)">Tip:</b> abhi roshni hai. Shuru karne se pehle dekh lo cheezein kahan padi hain.</p>
-    <button class="go" type="button" id="goBtn">Shuru karo</button>
+    <p>It is 8 at night. Mum has handed you a list of things to find, and the power could go any minute.</p>
+    <ul><li>Search the dark room with your <b>torch</b> and tap the items on the list.</li>
+    <li>The torch is running down. Look for <b>batteries</b>.</li>
+    <li>Find both the <b>candle and the matches</b> to light the candle.</li>
+    <li><b>Mosquitoes</b> fly to the light. Tap to swat them before they bite.</li>
+    <li>Finish the list before the power comes back.</li></ul>
+    <p><b style="color:var(--torch)">Tip:</b> the lights are still on. Look where things are before you start.</p>
+    <button class="go" type="button" id="goBtn">Start</button>
     ${best ? `<p style="font-size:12px">Best score: ${best}</p>` : ''}`);
 }
 
@@ -235,13 +235,13 @@ function endPanel(kind){
   score += bonus; if (score > best){ best = score; store.set('ls-best', best); }
   renderList();
   const need = items.filter(i => !i.bonus), got = need.filter(i => i.got).length;
-  const head = won ? ['Shabash!', 'Ammi khush ho gayin'] : lost ? ['Machar jeet gaye', 'Bas, ab main so raha hoon'] : ['Bijli aa gayi!', `${got} / ${need.length} cheezein mili`];
+  const head = won ? ['Shabash!', 'Mum is happy'] : lost ? ['The mosquitoes won', 'That is enough for tonight'] : ['The power is back!', `${got} of ${need.length} items found`];
   const ur = won ? 'شاباش' : lost ? 'مچھر جیت گئے' : 'بجلی آ گئی';
   showPanel(`<h2>${head[0]}</h2><p class="ur" lang="ur">${ur}</p><p>${head[1]}.</p>
-    <div class="score-rows"><span>Cheezein mili</span><span>${got} × 100</span><span>Machar maare</span><span>${stats.swats} × 15</span><span>Bonus items</span><span>${stats.bonus} × 40</span>
-    ${won ? `<span>List poori + battery bacha</span><span>+${bonus}</span>` : ''}<span class="tot">Total score</span><span class="tot">${score}</span></div>
-    <p style="font-size:13px"><b style="color:var(--torch)">Tip:</b> agle round ki cheezein kamre mein rakh di gayi hain. Abhi roshni hai, dekh lo kahan padi hain.</p>
-    <button class="go" type="button" id="goBtn">${lost ? 'Phir se shuru' : 'Agla round'}</button>
+    <div class="score-rows"><span>Items found</span><span>${got} × 100</span><span>Mosquitoes swatted</span><span>${stats.swats} × 15</span><span>Bonus items</span><span>${stats.bonus} × 40</span>
+    ${won ? `<span>List complete + battery left</span><span>+${bonus}</span>` : ''}<span class="tot">Total score</span><span class="tot">${score}</span></div>
+    <p style="font-size:13px"><b style="color:var(--torch)">Tip:</b> the items for the next round are already in the room. The lights are on, so look where they are.</p>
+    <button class="go" type="button" id="goBtn">${lost ? 'Play again' : 'Next round'}</button>
     <p style="font-size:12px">Best score: ${best}</p>`);
   if (lost){ round = 1; score = 0; } else round++;
   setupRound();
@@ -280,7 +280,7 @@ function tap(p){
   // swat first
   for (const m of mozzies){
     if (!m.dead && Math.hypot(m.x - p.x, m.y - p.y) < 22 && litAt(m)){
-      m.dead = true; stats.swats++; score += 15; A.swat(); floatText(m.x, m.y - 10, '+15 phatak!', '#ff6b5e');
+      m.dead = true; stats.swats++; score += 15; A.swat(); floatText(m.x, m.y - 10, '+15 swat!', '#ff6b5e');
       for (let i = 0; i < 8; i++) sparks.push({ x: m.x, y: m.y, vx: rnd(-80, 80), vy: rnd(-80, 40), life: .4 });
       renderList(); return;
     }
@@ -288,15 +288,15 @@ function tap(p){
   let hit = null, bestD = 30;
   for (const it of items){ if (it.got) continue; const d = Math.hypot(it.x - p.x, it.y - p.y); if (d < bestD){ bestD = d; hit = it; } }
   if (!hit){ return; }
-  if (!litAt(hit)){ A.nope(); toast('Andhera hai!', 'کچھ نظر نہیں آ رہا'); return; }
+  if (!litAt(hit)){ A.nope(); toast('Too dark!', 'کچھ نظر نہیں آ رہا'); return; }
   hit.got = true;
   if (hit.bonus){
     stats.bonus++; score += 40; A.bonus();
     if (hit.key === 'cells'){ battery = Math.min(100, battery + 50); floatText(hit.x, hit.y, '+50% battery', '#ffd36b'); }
-    if (hit.key === 'pankha'){ itch = 0; floatText(hit.x, hit.y, 'thandi hawa', '#8fb8ff'); }
-    if (hit.key === 'candle'){ haveCandle = true; floatText(hit.x, hit.y, haveMatch ? 'mombatti jal gayi!' : 'mombatti! ab maachis?', '#ffd36b'); }
-    if (hit.key === 'match'){ haveMatch = true; floatText(hit.x, hit.y, haveCandle ? 'mombatti jal gayi!' : 'maachis! ab mombatti?', '#ffd36b'); }
-    if (haveCandle && haveMatch && !candle){ candle = { x: 480, y: 462 }; toast('Mombatti jal gayi', 'موم بتی جل گئی'); }
+    if (hit.key === 'pankha'){ itch = 0; floatText(hit.x, hit.y, 'cool breeze', '#8fb8ff'); }
+    if (hit.key === 'candle'){ haveCandle = true; floatText(hit.x, hit.y, haveMatch ? 'candle lit!' : 'candle! now the matches?', '#ffd36b'); }
+    if (hit.key === 'match'){ haveMatch = true; floatText(hit.x, hit.y, haveCandle ? 'candle lit!' : 'matches! now the candle?', '#ffd36b'); }
+    if (haveCandle && haveMatch && !candle){ candle = { x: 480, y: 462 }; toast('The candle is lit', 'موم بتی جل گئی'); }
   } else {
     stats.found++; score += 100; A.pick(); floatText(hit.x, hit.y, '+100 ' + hit.name, '#7ee08a');
     if (items.filter(i => !i.bonus).every(i => i.got)){ endRound('done'); }
@@ -306,7 +306,7 @@ function tap(p){
 
 function endRound(kind){
   state = 'ending'; lightsOn = true; flicker = 0; A.back(); A.buzz(0); A.gen(0);
-  if (kind !== 'itch') toast(kind === 'done' ? 'List poori!' : 'Bijli aa gayi!', kind === 'done' ? 'شاباش' : 'بجلی آ گئی');
+  if (kind !== 'itch') toast(kind === 'done' ? 'List complete!' : 'The power is back!', kind === 'done' ? 'شاباش' : 'بجلی آ گئی');
   setTimeout(() => { state = 'end'; endPanel(kind); }, 1300);
 }
 
@@ -328,7 +328,7 @@ function update(dt){
 
   if (state === 'cutting'){
     flicker += dt; lightsOn = flicker < 0.9 ? Math.random() > (flicker / 0.9) * 0.7 : false;
-    if (flicker > 0.9){ state = 'dark'; lightsOn = false; cuts++; A.cut(); toast('Bijli chali gayi!', 'بجلی چلی گئی'); setTimeout(() => state === 'dark' && A.gen(1), 2200); }
+    if (flicker > 0.9){ state = 'dark'; lightsOn = false; cuts++; A.cut(); toast('The power is out!', 'بجلی چلی گئی'); setTimeout(() => state === 'dark' && A.gen(1), 2200); }
   }
 
   if (state === 'dark'){
@@ -351,7 +351,7 @@ function update(dt){
     mozzies = mozzies.filter(m => m.y < WH + 20);
     A.buzz(near);
     itch = clamp(itch - dt * 0.6, 0, 100);
-    if (itch >= 100){ toast('Bas!', 'بس'); endRound('itch'); }
+    if (itch >= 100){ toast('Too many bites!', 'بس'); endRound('itch'); }
     else if (powerT >= powerAt){ endRound('power'); }
     updateMeters();
   }
@@ -393,7 +393,7 @@ function drawRoom(){
   // calendar with the schedule
   ctx.fillStyle = '#fbf4e4'; ctx.fillRect(372, 74, 92, 112); ctx.fillStyle = '#c0392b'; ctx.fillRect(372, 74, 92, 22);
   ctx.fillStyle = '#3a2a20'; ctx.font = '700 10px "Atkinson Hyperlegible", sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText('BIJLI SCHEDULE', 418, 89); ctx.font = '9px "Atkinson Hyperlegible", sans-serif';
+  ctx.fillText('POWER CUTS', 418, 89); ctx.font = '9px "Atkinson Hyperlegible", sans-serif';
   ['6–7 AM', '11–12', '3–4 PM', '8–9 PM', '1–2 AM'].forEach((t, i) => ctx.fillText(t, 418, 112 + i * 15));
   ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(418, 154, 26, 8, 0, 0, Math.PI * 2); ctx.stroke();
 
