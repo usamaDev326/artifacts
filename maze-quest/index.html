@@ -46,21 +46,21 @@ button.chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 </style>
 </head>
 <body>
-<canvas id="c" aria-label="Maze game: swipe or use arrow keys to walk the dark galiyan, find the key, reach the door and stay away from Moti the dog"></canvas>
+<canvas id="c" aria-label="Maze game: swipe or use arrow keys to walk the dark alleys, find the key, reach the door and stay away from Moti the dog"></canvas>
 
 <div class="hud top">
   <div class="title">
     <h1>Maze <span>Quest</span></h1>
-    <p>Andaroon Lahore ki andheri galiyan. Torch haath mein, chabi dhoondo, darwaze tak pohncho. Moti ko pata na chale.</p>
+    <p>The dark alleys of old Lahore. Take your torch, find the key and reach the door. Don't let Moti the dog notice.</p>
   </div>
   <div class="stats">
-    <div class="row"><span class="chip">gali <b id="sLevel">1</b></span><span class="chip">score <b id="sScore">0</b></span><span class="chip">best <b id="sBest">0</b></span></div>
-    <div class="row"><span class="chip">jaan <b id="sLives">♥♥♥</b></span><span class="chip">haddi <b id="sBones">0</b></span><button class="chip" id="soundBtn" type="button" aria-pressed="true">sound: on</button></div>
+    <div class="row"><span class="chip">alley <b id="sLevel">1</b></span><span class="chip">score <b id="sScore">0</b></span><span class="chip">best <b id="sBest">0</b></span></div>
+    <div class="row"><span class="chip">lives <b id="sLives">♥♥♥</b></span><span class="chip">bones <b id="sBones">0</b></span><button class="chip" id="soundBtn" type="button" aria-pressed="true">sound: on</button></div>
   </div>
 </div>
 
 <div class="hud bottom">
-  <div class="hints"><b>swipe</b> / arrows / WASD se chalo · <b>jalebi</b> lagataar uthao for combo · <b>chabi</b> ke baad <b>darwaza</b> khulta hai · <b>haddi</b> ho to Moti pakar kar bhi kuch nahi karta</div>
+  <div class="hints"><b>swipe</b> / arrows / WASD to move · collect <b>jalebis</b> in a row for a combo · the <b>key</b> opens the <b>door</b> · with a <b>bone</b> in hand, Moti lets you go</div>
   <div class="urdu" lang="ur">اندرون لاہور کی گلیاں</div>
 </div>
 
@@ -159,7 +159,7 @@ function buildLevel(lv){
   hasKey = false; grace = 1.6; combo = 0; comboT = 0; lockT = 0;
   pDist = bfs(1, 1);
   const p = camTarget(); cam.x = p.x; cam.y = p.y;
-  shouts.push({ x: 1, y: 1, t: 0, text: 'Gali ' + lv, ur: 'گلی ' + lv, small: lv === 1 });
+  shouts.push({ x: 1, y: 1, t: 0, text: 'Alley ' + lv, ur: 'گلی ' + lv, small: lv === 1 });
 }
 
 /* ---------------- Sound (Web Audio, starts on first gesture) ---------------- */
@@ -222,15 +222,15 @@ function onPlayerArrive(m){
       if (combo % 5 === 0){ const [en, ur] = SHOUTS[Math.min(SHOUTS.length - 1, combo / 5 - 1)]; shouts.push({ x: it.x, y: it.y, t: 0, text: en, ur }); }
     } else if (it.type === 'k'){
       hasKey = true; score += 50; burst(it.x, it.y, '#ffd166', 24); sound.key();
-      shouts.push({ x: it.x, y: it.y, t: 0, text: 'Chabi mil gayi!', ur: 'چابی مل گئی' });
+      shouts.push({ x: it.x, y: it.y, t: 0, text: 'Got the key!', ur: 'چابی مل گئی' });
     } else {
       bones++; burst(it.x, it.y, '#f1e9da', 12); sound.chime(3);
-      shouts.push({ x: it.x, y: it.y, t: 0, text: 'Haddi! Moti ke liye', ur: '', small: true });
+      shouts.push({ x: it.x, y: it.y, t: 0, text: 'A bone for Moti', ur: '', small: true });
     }
   }
   if (m.cx === door.x && m.cy === door.y){
     if (hasKey){ state = 'clear'; clearT = 0; score += 100 * level; sound.door(); const [en, ur] = pick(SHOUTS); shouts.push({ x: door.x, y: door.y, t: 0, text: en, ur }); burst(door.x, door.y, '#ffd166', 30); }
-    else if (lockT <= 0){ lockT = 2; shouts.push({ x: door.x, y: door.y, t: 0, text: 'Pehle chabi dhoondo', ur: '', small: true }); }
+    else if (lockT <= 0){ lockT = 2; shouts.push({ x: door.x, y: door.y, t: 0, text: 'Find the key first', ur: '', small: true }); }
   }
 }
 
@@ -242,7 +242,7 @@ function caught(){
     if (score > best){ best = score; try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) {} }
     sound.over(); return;
   }
-  shouts.push({ x: p.x, y: p.y, t: 0, text: 'Pakre gaye!', ur: 'پکڑے گئے' });
+  shouts.push({ x: p.x, y: p.y, t: 0, text: 'Caught!', ur: 'پکڑے گئے' });
   player = mover(1, 1, 6.2); queued = null; pDist = bfs(1, 1); inv = 2; grace = 1.2;
   const ds = farTile(0.6, 0.95, (x, y) => x === door.x && y === door.y);
   Object.assign(dog, mover(ds.x, ds.y, 3.2), { mode: 'wander', eatT: 0 });
@@ -275,7 +275,7 @@ function chooseDog(m){
   const di = pDist[m.cy * MW + m.cx], hear = 6 + level;
   if (dog.mode === 'wander' && di >= 0 && di <= hear){
     dog.mode = 'chase'; sound.bark(); const p = pos(dog);
-    shouts.push({ x: p.x, y: p.y, t: 0, text: 'Bhaoo!', ur: 'بھاؤ', small: true });
+    shouts.push({ x: p.x, y: p.y, t: 0, text: 'Woof!', ur: 'بھاؤ', small: true });
   } else if (dog.mode === 'chase' && (di < 0 || di > hear * 1.6)) dog.mode = 'wander';
   const opts = DLIST.filter(([dx, dy]) => floorAt(m.cx + dx, m.cy + dy));
   if (dog.mode === 'chase'){
@@ -346,7 +346,7 @@ function update(dt){
     if (state === 'play' && inv <= 0 && dog.eatT <= 0 && Math.hypot(pp.x - dp.x, pp.y - dp.y) < 0.6){
       if (bones > 0){
         bones--; dog.eatT = 6; dog.mode = 'wander'; inv = 0.8; sound.crunch();
-        shouts.push({ x: dp.x, y: dp.y, t: 0, text: 'Le Moti, haddi!', ur: 'لے موتی' });
+        shouts.push({ x: dp.x, y: dp.y, t: 0, text: 'Here Moti, a bone!', ur: 'لے موتی' });
       } else caught();
     }
   }
@@ -526,7 +526,7 @@ function draw(){
 
   if (state === 'ready'){
     ctx.globalAlpha = 0.6 + Math.sin(T * 3) * 0.3; ctx.fillStyle = '#ffd166'; ctx.font = '500 13px "IBM Plex Mono", monospace'; ctx.textAlign = 'center';
-    ctx.fillText('swipe / arrow keys se chalo', ps.x, ps.y + S * 1.3); ctx.fillText('chabi dhoondo · Moti se bacho', ps.x, ps.y + S * 1.3 + 18); ctx.globalAlpha = 1;
+    ctx.fillText('swipe / arrow keys to move', ps.x, ps.y + S * 1.3); ctx.fillText('find the key · avoid Moti', ps.x, ps.y + S * 1.3 + 18); ctx.globalAlpha = 1;
   }
   if (state === 'over') drawOver();
 }
@@ -536,11 +536,11 @@ function drawOver(){
   ctx.fillStyle = `rgba(6,4,3,${0.6 * a})`; ctx.fillRect(0, 0, W, H);
   ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center';
   const cx = W / 2, cy = H / 2, big = Math.min(W * 0.12, 64);
-  ctx.font = `${big}px "Rozha One", Georgia, serif`; ctx.fillStyle = '#ffd166'; ctx.fillText('Moti ne pakar liya', cx, cy - 30);
+  ctx.font = `${big}px "Rozha One", Georgia, serif`; ctx.fillStyle = '#ffd166'; ctx.fillText('Moti caught you', cx, cy - 30);
   ctx.font = `700 ${big * 0.42}px "Noto Nastaliq Urdu", serif`; ctx.fillStyle = '#fff3e4'; ctx.fillText('موتی نے پکڑ لیا', cx, cy + 12);
   ctx.font = '500 14px "IBM Plex Mono", monospace'; ctx.fillStyle = 'rgba(255,243,228,.85)';
-  ctx.fillText(`score ${score}  ·  gali ${level}`, cx, cy + 62);
-  ctx.fillText(score >= best && best > 0 ? 'naya best!' : `best ${best}`, cx, cy + 86);
+  ctx.fillText(`score ${score}  ·  alley ${level}`, cx, cy + 62);
+  ctx.fillText(score >= best && best > 0 ? 'new best!' : `best ${best}`, cx, cy + 86);
   if (overT > 0.7){ ctx.fillStyle = `rgba(255,209,102,${0.6 + Math.sin(T * 4) * 0.3})`; ctx.fillText('tap / space to play again', cx, cy + 124); }
   ctx.restore();
 }
