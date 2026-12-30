@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Usama's game shop</title>
+<meta name="description" content="Eight small browser games by Mohammad Usama. Pick a screen and play it right on the page.">
+<meta property="og:title" content="Usama's game shop">
+<meta property="og:description" content="Eight small browser games. Pick a screen and play it right on the page.">
+<meta property="og:image" content="https://usamadev326.github.io/artifacts/previews/net-gaya.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='6' width='28' height='22' rx='6' fill='%23e8402a'/%3E%3Crect x='6' y='10' width='16' height='14' rx='4' fill='%23ffd23f'/%3E%3Ccircle cx='26' cy='14' r='2' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Mukta:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* A 90s neighbourhood video game shop: painted signboard, a teal wall, rows of TVs on wooden shelves.
+   Picking a TV pulls that same TV forward and starts the game on its screen. */
+:root{color-scheme:light;--wall:#0e7c7b;--deep:#0a5c5e;--ink:#1d1a26;--paper:#fff6dc;--sun:#ffc928;--red:#e03a26;--wood:#a65a2a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--wall);color:var(--paper);font:500 17px/1.5 Mukta,"Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2,.name{font-family:Lalezar,Impact,sans-serif;font-weight:400;line-height:1;margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:4px solid var(--sun);outline-offset:4px}
+
+header{background:var(--sun);color:var(--ink);border-bottom:10px solid var(--red);box-shadow:0 10px 0 var(--deep);padding:clamp(18px,3vw,34px) max(5vw,16px) clamp(16px,2.4vw,28px);position:relative;z-index:1}
+header div{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 40px}
+h1{font-size:clamp(42px,6.4vw,84px);color:var(--red);text-shadow:3px 3px 0 #fff,6px 6px 0 var(--ink)}
+header p{margin:0;max-width:34ch;font-weight:700;font-size:clamp(16px,1.5vw,19px);line-height:1.35}
+
+main{padding:clamp(34px,4vw,56px) max(4vw,14px) 40px;background:linear-gradient(#0000 calc(100% - 90px),var(--deep))}
+ul{list-style:none;margin:auto;padding:0;max-width:1240px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:clamp(30px,3.6vw,50px)}
+li{padding:0 clamp(6px,1vw,14px) 22px;position:relative;display:flex}
+li::after{content:"";position:absolute;inset:auto 0 0;height:22px;background:linear-gradient(#c97a42 0 7px,var(--wood) 7px);box-shadow:0 10px 0 var(--deep)}
+.tv{display:flex;flex-direction:column;width:100%;border:0;text-align:left;padding:9px 9px 12px;border-radius:18px 18px 10px 10px;background:var(--c);color:var(--t,#fff);box-shadow:inset 0 5px 0 #ffffff4d,inset 0 -8px 0 #0003;transition:transform .18s;position:relative}
+.tv::before{content:"";position:absolute;left:50%;top:-17px;width:44px;height:18px;margin-left:-22px;background:linear-gradient(28deg,#0000 47%,var(--ink) 47% 55%,#0000 55%) right/22px 18px no-repeat,linear-gradient(-28deg,#0000 47%,var(--ink) 47% 55%,#0000 55%) left/22px 18px no-repeat}
+.tv:hover{transform:translateY(-6px) rotate(-.6deg)}
+.screen{display:block;aspect-ratio:8/5;border-radius:12px;overflow:hidden;background:var(--ink);border:5px solid var(--ink);position:relative}
+.screen img{display:block;width:100%;height:100%;object-fit:cover}
+.screen::after{content:"";position:absolute;inset:0;background:linear-gradient(118deg,#ffffff38 0 22%,#0000 22.5%);pointer-events:none}
+.name{display:block;font-size:clamp(22px,2vw,28px);margin:11px 4px 3px}
+.about{display:block;margin:0 4px;font-size:15px;line-height:1.35;flex:1}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:9px 4px 0;font-size:15px;font-weight:700}
+.play{background:var(--ink);color:#fff;border-radius:99px;padding:3px 15px}
+
+footer{background:repeating-conic-gradient(#f3e6c4 0 25%,#c9482f 0 50%) 0 0/64px 64px;padding:44px max(5vw,16px)}
+footer p{max-width:max-content;margin:auto;background:var(--ink);padding:10px 20px;border-radius:12px;text-align:center}
+footer a{font-weight:700;color:var(--sun);display:inline-block;padding:4px 2px}
+
+dialog{border:0;padding:0;margin:auto;background:none;color:#fff;width:min(1180px,94vw,calc((100dvh - 130px)*1.6));max-width:none;max-height:none;overflow:visible}
+dialog::backdrop{background:#062f33e0}
+.set{background:var(--c);color:var(--t,#fff);border-radius:26px;padding:10px 14px 16px;box-shadow:inset 0 6px 0 #ffffff4d,inset 0 -10px 0 #0003;transform-origin:0 0;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:8px;padding:2px 4px 8px}
+.bar h2{font-size:clamp(23px,2.6vw,34px);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:.1em}
+.bar button{background:var(--ink);color:#fff;border:0;border-radius:99px;min-height:44px;min-width:44px;padding:0 16px;font-weight:700;font-size:16px}
+.bar button:hover{background:#3a3450}
+#stage{aspect-ratio:8/5;background:var(--ink) center/cover;border:8px solid var(--ink);border-radius:18px;overflow:hidden}
+#stage iframe{display:block;width:100%;height:100%;border:0}
+#how{margin:9px 6px 0;font-weight:700;font-size:16px;line-height:1.35}
+
+@media(max-width:980px){ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+  .about{display:none}.row{font-size:14px}.play{padding:2px 11px}
+  dialog{width:100vw;height:100dvh;margin:0}
+  .set{height:100%;border-radius:0;padding:calc(6px + env(safe-area-inset-top,0px)) 6px calc(8px + env(safe-area-inset-bottom,0px))}
+  #stage{flex:1;aspect-ratio:auto;border-width:3px}#full{display:none}#how{font-size:14px;margin-top:6px}
+}
+@media(max-height:520px) and (min-width:701px){dialog{width:100vw;height:100dvh;margin:0}.set{height:100%;border-radius:0;padding:4px 10px}#stage{flex:1;aspect-ratio:auto;border-width:3px}#how{display:none}.bar{padding-bottom:4px}}
+@media(prefers-reduced-motion:reduce){.tv{transition:none}.tv:hover{transform:none}}
+</style>
+</head>
+<body>
+<header><div><h1>Usama's game shop</h1><p>Eight small games, all built from scratch. Pick a screen and play it right here.</p></div></header>
+<main><ul id="shelf"></ul><noscript>These games need JavaScript to run.</noscript></main>
+<footer><p>Made by <a href="https://github.com/usamaDev326">Mohammad Usama</a> · <a href="https://github.com/usamaDev326/artifacts">See the code</a></p></footer>
+
+<dialog id="box" aria-labelledby="title">
+  <div class="set" id="set">
+    <div class="bar"><h2 id="title"></h2><button id="again" type="button">Restart</button><button id="full" type="button">Full screen</button><button id="shut" type="button">Close</button></div>
+    <div id="stage"></div>
+    <p id="how"></p>
+  </div>
+</dialog>
+
+<script>
+{
+// id = folder name, k = the localStorage key that game keeps its best score in
+const GAMES = [
+  { id: 'net-gaya', name: 'Net Gaya', c: '#2f9e44', k: 'net-gaya-best', about: 'The internet is down. Run the dino from Cholistan to Hunza before the buffering wheel catches it.', how: 'Space or tap to jump, again in the air for a double jump. Down arrow or swipe down to duck.' },
+  { id: 'bo-kata', name: 'Bo Kata', c: '#e8590c', about: 'Kite fighting over Lahore. Cross strings and saw through your rivals.', how: 'Drag anywhere, or use the arrow keys, to fly your kite across a rival string.' },
+  { id: 'tokri', name: 'Tokri', c: '#ffc928', t: '#1d1a26', k: 'tokri-best', about: 'Slingshot a football into a basket on the street wall while the crowd watches.', how: 'Pull back and let go to shoot. Arrow keys aim, space fires.' },
+  { id: 'maze-quest', name: 'Maze Quest', c: '#c2255c', k: 'maze-quest-best-v2', about: 'Torch-lit alleys of old Lahore. Find the key and stay ahead of Moti the dog.', how: 'Arrow keys, WASD or swipe to move. Find the key, then the door.' },
+  { id: 'lantern-drift', name: 'Lantern Drift', c: '#3557c9', k: 'lantern-drift-best-v2', about: 'Steer a paper boat down the Ravi at night and keep its flame alive.', how: 'Drag, or use WASD or the arrow keys. Collect lamps to keep your flame burning.' },
+  { id: 'load-shedding', name: 'Load Shedding', c: '#5b4a8a', k: 'ls-best', about: 'The power is out. Find everything on the list by torchlight before the battery dies.', how: 'Move the torch, then tap the items on the list. Tap mosquitoes to swat them.' },
+  { id: 'moonlight-moth', name: 'Moonlight Moth', c: '#8a4b2a', k: 'moonlight-moth-best-v2', about: 'Fly close to the flame for five times the points. Too close and your wings burn.', how: 'Move with the mouse, a finger or WASD. Closer to the flame scores more.' },
+  { id: 'paper-skies', name: 'Paper Skies', c: '#d6336c', k: 'paper-skies-best', about: 'Thread a paper plane through golden rings and dodge the clouds.', how: 'Move the mouse, drag, or use the up and down arrows to steer.' },
+];
+const $ = id => document.getElementById(id), box = $('box'), set = $('set'), stage = $('stage');
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const byId = id => GAMES.find(x => x.id === id);
+const best = x => { try { return x.k ? Number(localStorage.getItem(x.k)) || 0 : 0; } catch (e) { return 0; } };
+
+$('shelf').innerHTML = GAMES.map(x => `<li><button class="tv" type="button" id="tv-${x.id}" style="--c:${x.c};--t:${x.t || '#fff'}">
+  <span class="screen"><picture><source media="(prefers-reduced-motion: reduce)" srcset="previews/${x.id}.jpg"><img src="previews/${x.id}.gif" width="320" height="200" alt=""></picture></span>
+  <span class="name">${x.name}</span><span class="about">${x.about}</span><span class="row"><span class="play">Play</span><span class="best"></span></span></button></li>`).join('');
+const scores = () => GAMES.forEach(x => { const b = best(x); $('tv-' + x.id).querySelector('.best').textContent = b ? 'Best ' + b : ''; });
+scores();
+
+let now = null;
+function load(){   // a fresh frame each time, so closing really stops the game and its sound
+  const f = document.createElement('iframe'); f.title = now.name; f.allow = 'autoplay; fullscreen'; f.src = now.id + '/index.html';
+  f.addEventListener('load', () => {
+    f.focus();
+    try { f.contentWindow.focus(); f.contentWindow.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.fullscreenElement) shut(); }); } catch (e) {}   // blocked only when opened as a local file
+  });
+  stage.replaceChildren(f);
+}
+function grow(back){   // move the big set to and from the spot of the small TV
+  if (calm.matches || !now) return null;
+  const a = $('tv-' + now.id).getBoundingClientRect(), b = set.getBoundingClientRect();
+  if (!b.width || a.bottom < 0 || a.top > innerHeight) return null;
+  const small = { transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})` };
+  return set.animate(back ? [{ transform: 'none' }, small] : [small, { transform: 'none' }], { duration: back ? 220 : 340, easing: 'cubic-bezier(.2,.8,.25,1)' });
+}
+function show(x){
+  if (now === x) return;
+  now = x; set.style.setProperty('--c', x.c); set.style.setProperty('--t', x.t || '#fff');
+  $('title').textContent = x.name; $('how').textContent = x.how; stage.style.backgroundImage = `url(previews/${x.id}.jpg)`; stage.replaceChildren();
+  document.documentElement.style.overflow = 'hidden';
+  if (!box.open) box.showModal();
+  const a = grow(false); if (a) a.finished.then(() => { if (now === x) load(); }, () => {}); else load();
+}
+function hide(){
+  if (!now) return;
+  stage.replaceChildren(); const id = now.id, a = grow(true); now = null;
+  const end = () => { if (now) return; box.close(); document.documentElement.style.overflow = ''; scores(); $('tv-' + id).focus({ preventScroll: true }); };
+  if (a) a.finished.then(end, end); else end();
+}
+// the address keeps the open game (…/#tokri), so links open it directly and Back closes it
+const sync = () => { const x = byId(location.hash.slice(1)); if (x) show(x); else hide(); };
+let pushed = false;
+function shut(){ if (document.fullscreenElement) document.exitFullscreen(); if (pushed){ pushed = false; history.back(); } else { history.replaceState(null, '', location.pathname + location.search); sync(); } }
+$('shelf').addEventListener('click', e => { const b = e.target.closest('.tv'); if (b && !now){ pushed = true; location.hash = b.id.slice(3); } });
+addEventListener('hashchange', () => { if (!location.hash) pushed = false; sync(); });
+box.addEventListener('cancel', e => { e.preventDefault(); shut(); });
+box.addEventListener('click', e => { if (e.target === box) shut(); });
+$('shut').addEventListener('click', shut);
+$('again').addEventListener('click', load);
+$('full').addEventListener('click', () => { if (stage.requestFullscreen) stage.requestFullscreen().then(() => stage.firstChild && stage.firstChild.focus(), () => {}); });
+if (!document.fullscreenEnabled) $('full').hidden = true;
+sync();
+}
+</script>
+</body>
+</html>
