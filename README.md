@@ -10,14 +10,14 @@ A daily collection of small, self-contained browser games and interactive pages 
 
 | Artifact | Description |
 | --- | --- |
-| [Bo Kata](bo-kata/) | Basant kite-fighting over Lahore. Cross dor for a pench and saw to cut rival patangs. |
-| [Load Shedding](load-shedding/) | Find the items on Mum's list in a dark room with a torch, swat mosquitoes and manage the battery. |
+| [Kite Clash](bo-kata/) | Basant kite-fighting over Lahore. Cross strings and saw through your rivals' kites. |
+| [Lights Out](load-shedding/) | Find the items on Mum's list in a dark room with a torch, swat mosquitoes and manage the battery. |
 | [Lantern Drift](lantern-drift/) | Paper boat with a diya on the night Ravi. Collect diyas to keep the lau alive, ride combos and dodge bhanwar, rocks and logs. |
 | [Maze Quest](maze-quest/) | Torch-lit galiyan of Andaroon Lahore. Grab jalebis and the chabi, reach the darwaza and escape Moti the kutta. |
 | [Moonlight Moth](moonlight-moth/) | Parwana and shama in a haveli room. Fly close to the flame for a x5 multiplier without singeing your wings. |
 | [Paper Skies](paper-skies/) | Steer a paper plane through golden rings while dodging clouds and wind gusts. |
-| [Tokri](tokri/) | Slingshot a football into a basket on the street wall while the crowd cheers. |
-| [Net Gaya](net-gaya/) | The internet is down. Run the dino from Cholistan to Hunza before the buffering wheel catches it. |
+| [Street Hoops](tokri/) | Slingshot a football into a basket on the street wall while the crowd cheers. |
+| [Offline Dino](net-gaya/) | The internet is down. Run the dino from Cholistan to Hunza before the buffering wheel catches it. |
 
 ## Run locally
 
@@ -49,14 +49,14 @@ All games work on desktop and mobile. Tap or click once to start and enable soun
 
 | Artifact | Controls |
 | --- | --- |
-| Bo Kata | Drag anywhere or arrow keys |
-| Load Shedding | Move the torch, tap items and mosquitoes |
+| Kite Clash | Drag anywhere or arrow keys |
+| Lights Out | Move the torch, tap items and mosquitoes |
 | Lantern Drift | Drag, touch or WASD |
 | Maze Quest | Swipe, tap, arrows or WASD |
 | Moonlight Moth | Pointer, touch or WASD |
 | Paper Skies | Pointer, touch or arrow keys |
-| Tokri | Pull back and release, or arrow keys and space |
-| Net Gaya | Space or tap to jump, down arrow or swipe down to duck |
+| Street Hoops | Pull back and release, or arrow keys and space |
+| Offline Dino | Space or tap to jump, down arrow or swipe down to duck |
 
 ## Built with
 
