@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 </head>
 <body>
-<title>Load Shedding</title>
+<title>Lights Out</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Nastaliq+Urdu:wght@600&display=swap" rel="stylesheet">
@@ -79,7 +79,7 @@ button.chip:hover{border-color:var(--torch)}
 <canvas id="c" aria-label="Load shedding game: move the torch to search the dark room and tap items on the list"></canvas>
 
 <div class="hud tl">
-  <div class="logo">Load Shedding</div>
+  <div class="logo">Lights Out</div>
   <div class="chips"><span class="chip">round <b id="hRound">1</b></span><span class="chip">score <b id="hScore">0</b></span><span class="chip" id="hClock">8:00 PM</span><button class="chip" id="soundBtn" type="button" aria-pressed="true">sound: on</button></div>
 </div>
 
@@ -217,7 +217,7 @@ function showPanel(html){ $('panel').innerHTML = html; $('ov').hidden = false; c
 function hidePanel(){ $('ov').hidden = true; }
 
 function introPanel(){
-  showPanel(`<h1>Load Shedding</h1><p class="ur" lang="ur">بجلی کسی بھی وقت جا سکتی ہے</p>
+  showPanel(`<h1>Lights Out</h1><p class="ur" lang="ur">بجلی کسی بھی وقت جا سکتی ہے</p>
     <p>It is 8 at night. Mum has handed you a list of things to find, and the power could go any minute.</p>
     <ul><li>Search the dark room with your <b>torch</b> and tap the items on the list.</li>
     <li>The torch is running down. Look for <b>batteries</b>.</li>
