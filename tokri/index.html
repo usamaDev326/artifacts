@@ -47,21 +47,21 @@ button.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 </head>
 <body>
-<canvas id="c" aria-label="Slingshot game: pull back the gulel and release to throw the football into the tokri hanging on the wall"></canvas>
+<canvas id="c" aria-label="Slingshot game: pull back the slingshot and release to throw the football into the basket hanging on the wall"></canvas>
 
 <div class="hud top">
   <div class="title">
     <h1>Tokri<span>.</span></h1>
-    <p>Gali ki deewar, keel par latki tokri. Gulel kheencho, nishana lagao, football seedha andar.</p>
+    <p>A basket hangs from a nail on the street wall. Pull back the slingshot, take aim and drop the football in.</p>
   </div>
   <div class="stats">
     <div class="row"><span class="chip">score <b id="sScore">0</b></span><span class="chip">best <b id="sBest">0</b></span><span class="chip">streak <b id="sStreak">–</b></span></div>
-    <div class="row"><span class="chip">balls <b id="sLives">●●●</b></span><span class="chip" id="sWind">hawa –</span><button class="chip" id="soundBtn" type="button" aria-pressed="true">sound: on</button></div>
+    <div class="row"><span class="chip">balls <b id="sLives">●●●</b></span><span class="chip" id="sWind">wind –</span><button class="chip" id="soundBtn" type="button" aria-pressed="true">sound: on</button></div>
   </div>
 </div>
 
 <div class="hud bottom">
-  <div class="hints"><b>kheencho</b> aur chhoro · rim chhue bina = <b>seedha andar</b> · tappa ya deewar se = <b>bonus</b> · arrows se nishana, <b>space</b> se fire</div>
+  <div class="hints"><b>pull back</b> and let go · miss the rim for a <b>clean shot</b> · off the ground or the wall = <b>bonus</b> · arrows to aim, <b>space</b> to fire</div>
   <div class="urdu" lang="ur">ٹوکری</div>
 </div>
 
@@ -227,9 +227,9 @@ function scoreBasket(){
   ball.scored = true; ball.state = 'in';
   streak++; baskets++;
   const bonus = [];
-  if (!ball.rimHit) bonus.push(['Seedha andar!', 'سیدھا اندر']);
-  if (ball.bounced) bonus.push(['Tappa shot!', 'ٹپا']);
-  if (ball.wall) bonus.push(['Deewar se!', 'دیوار سے']);
+  if (!ball.rimHit) bonus.push(['Clean shot!', 'سیدھا اندر']);
+  if (ball.bounced) bonus.push(['Off the bounce!', 'ٹپا']);
+  if (ball.wall) bonus.push(['Off the wall!', 'دیوار سے']);
   const mult = Math.min(streak, 5), pts = (1 + bonus.length) * mult;
   score += pts;
   const pts0 = basketPts();
@@ -239,7 +239,7 @@ function scoreBasket(){
   if (big) shouts.push({ x: basket.x, y: pts0[0].y - 70 * k, t: -0.15, text: big[0], ur: big[1] });
   sound.rustle(); sound.cheer(streak); sound.crowd('cheer');
   crowdReact('cheer', 1.5 + Math.min(streak, 6) * 0.12);
-  say(!ball.rimHit ? 'Seedha andar!' : pickOf(CHEERS)); if (streak >= 3 || bonus.length) say(pickOf(CHEERS), 0.35);
+  say(!ball.rimHit ? 'Clean shot!' : pickOf(CHEERS)); if (streak >= 3 || bonus.length) say(pickOf(CHEERS), 0.35);
   nextT = 1.0;
   hud();
 }
@@ -258,9 +258,9 @@ function missBall(){
   }
   hud();
 }
-const MISSES = ['Arey yaar…', 'Bas thora sa!', 'Uff!', 'Koi baat nahi!', 'Hai hai!'];
-const CHEERS = ['Wah!', 'Shabash!', 'Ek aur!', 'Kya shot hai!', 'Zabardast!', 'Chha gaye!', 'Waah ustad!'];
-const IDLE = ['Chalao bhai!', 'Dhyan se!', 'Tokri idhar hai!', 'Zor se!', 'Aaram se…'];
+const MISSES = ['Oh no…', 'So close!', 'Uff!', 'Never mind!', 'Unlucky!'];
+const CHEERS = ['Wah!', 'Shabash!', 'One more!', 'What a shot!', 'Zabardast!', 'Chha gaye!', 'Waah ustad!'];
+const IDLE = ['Go on!', 'Careful!', 'Basket is up here!', 'Harder!', 'Easy now…'];
 const pickOf = a => a[Math.floor(Math.random() * a.length)];
 
 /* ---------------- Tamashai (the crowd) ---------------- */
@@ -302,7 +302,7 @@ function updateCrowd(dt){
   oohT -= dt;
   // the crowd chatters while you take your time aiming
   chatterT -= dt;
-  if (chatterT <= 0 && ball.state === 'rest' && state !== 'over'){ say(Math.abs(wind) > 0.3 && Math.random() < 0.5 ? 'Hawa dekho!' : pickOf(IDLE)); chatterT = rnd(5, 9); }
+  if (chatterT <= 0 && ball.state === 'rest' && state !== 'over'){ say(Math.abs(wind) > 0.3 && Math.random() < 0.5 ? 'Mind the wind!' : pickOf(IDLE)); chatterT = rnd(5, 9); }
 }
 
 function ooh(){
@@ -315,7 +315,7 @@ function hud(){
   $('sScore').textContent = score; $('sBest').textContent = best;
   $('sStreak').textContent = streak > 1 ? '×' + Math.min(streak, 5) : '–';
   $('sLives').textContent = '●'.repeat(Math.max(0, lives)) + '○'.repeat(Math.max(0, 3 - lives));
-  $('sWind').textContent = Math.abs(wind) < 0.05 ? 'hawa –' : `hawa ${wind > 0 ? '→' : '←'} ${Math.round(Math.abs(wind) * 20)}`;
+  $('sWind').textContent = Math.abs(wind) < 0.05 ? 'wind –' : `wind ${wind > 0 ? '→' : '←'} ${Math.round(Math.abs(wind) * 20)}`;
 }
 
 /* ---------------- Input ---------------- */
@@ -717,7 +717,7 @@ function draw(){
     ctx.beginPath(); ctx.moveTo(gul.x, gul.y); ctx.lineTo(gul.x - off, gul.y + off * 0.7); ctx.stroke(); ctx.setLineDash([]);
     ctx.beginPath(); ctx.arc(gul.x - off, gul.y + off * 0.7, 12 * k, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = ACCENT; ctx.font = '500 13px "IBM Plex Mono", monospace'; ctx.textAlign = 'left';
-    ctx.fillText('peeche kheencho, phir chhoro', gul.x + 40 * k, gul.y - 50 * k); ctx.globalAlpha = 1;
+    ctx.fillText('pull back, then let go', gul.x + 40 * k, gul.y - 50 * k); ctx.globalAlpha = 1;
   }
   if (state === 'over') drawOver();
 }
@@ -727,12 +727,12 @@ function drawOver(){
   ctx.fillStyle = `rgba(239,230,216,${0.82 * a})`; ctx.fillRect(0, 0, W, H);
   ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center';
   const cx = W / 2, cy = H * 0.42, big = Math.min(W * 0.13, 70);
-  ctx.font = `${big}px "Rozha One", Georgia, serif`; ctx.fillStyle = ACCENT; ctx.fillText('Khel khatam', cx, cy - 30);
+  ctx.font = `${big}px "Rozha One", Georgia, serif`; ctx.fillStyle = ACCENT; ctx.fillText('Game over', cx, cy - 30);
   ctx.font = `700 ${big * 0.42}px "Noto Nastaliq Urdu", serif`; ctx.fillStyle = INK; ctx.fillText('کھیل ختم', cx, cy + 14);
   ctx.font = '500 15px "IBM Plex Mono", monospace'; ctx.fillStyle = INK;
-  ctx.fillText(`score ${score}  ·  ${baskets} tokri mein`, cx, cy + 64);
-  ctx.fillText(score >= best && best > 0 ? 'naya best!' : `best ${best}`, cx, cy + 90);
-  if (overT > 0.7){ ctx.fillStyle = `rgba(231,111,81,${0.6 + Math.sin(T * 4) * 0.35})`; ctx.fillText('tap / space se dobara', cx, cy + 128); }
+  ctx.fillText(`score ${score}  ·  ${baskets} in the basket`, cx, cy + 64);
+  ctx.fillText(score >= best && best > 0 ? 'new best!' : `best ${best}`, cx, cy + 90);
+  if (overT > 0.7){ ctx.fillStyle = `rgba(231,111,81,${0.6 + Math.sin(T * 4) * 0.35})`; ctx.fillText('tap / space to play again', cx, cy + 128); }
   ctx.restore();
 }
 
