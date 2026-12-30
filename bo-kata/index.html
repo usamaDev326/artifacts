@@ -54,16 +54,16 @@ button.chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 <div class="hud top">
   <div class="title">
     <h1>Bo Kata<span>!</span></h1>
-    <p>Basant over Lahore. Cross your dor with another patang and keep it moving. The dor that saws faster cuts the other one.</p>
+    <p>Basant over Lahore. Cross your string with another kite and keep it moving. The string that saws faster cuts the other one.</p>
   </div>
   <div class="stats">
-    <div class="row"><span class="chip">kaati <b id="sCut">0</b></span><span class="chip">katwayi <b id="sLost">0</b></span></div>
-    <div class="row"><span class="chip" id="sWind">hawa →</span><button class="chip" id="soundBtn" type="button" aria-pressed="false">sound: off</button></div>
+    <div class="row"><span class="chip">cut <b id="sCut">0</b></span><span class="chip">lost <b id="sLost">0</b></span></div>
+    <div class="row"><span class="chip" id="sWind">wind →</span><button class="chip" id="soundBtn" type="button" aria-pressed="false">sound: off</button></div>
   </div>
 </div>
 
 <div class="hud bottom">
-  <div class="hints"><b>drag</b> anywhere to fly your patang · <b>cross</b> another dor to start a pench · keep <b>moving</b> to saw · arrow keys work too</div>
+  <div class="hints"><b>drag</b> anywhere to fly your kite · <b>cross</b> another string to start a fight · keep <b>moving</b> to saw · arrow keys work too</div>
   <div class="urdu" lang="ur">بو کاٹا</div>
 </div>
 
@@ -280,7 +280,7 @@ function update(dt){
   windT += dt;
   wind = 45 * Math.sin(windT * 0.11) + 22 * Math.sin(windT * 0.37 + 1) + 8 * Math.sin(windT * 1.3);
   const kmh = Math.round(Math.abs(wind) / 4 + 6);
-  document.getElementById('sWind').textContent = `hawa ${wind >= 0 ? '→' : '←'} ${kmh} km/h`;
+  document.getElementById('sWind').textContent = `wind ${wind >= 0 ? '→' : '←'} ${kmh} km/h`;
 
   // player target
   if (player){
@@ -412,7 +412,7 @@ function drawMeter(a){
   const nx = x + w / 2 + a.meter * (w / 2);
   ctx.fillStyle = '#ffd166'; ctx.fillRect(nx - 2, y - 4, 4, h + 8);
   ctx.font = '600 10px "IBM Plex Mono", monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff3e4';
-  ctx.fillText('PENCH', c.x, y + h + 14);
+  ctx.fillText('CLASH', c.x, y + h + 14);
 }
 
 function draw(){
@@ -430,7 +430,7 @@ function draw(){
   for (const k of ais) kiteShape(k);
   if (player) kiteShape(player);
   // player marker
-  if (player){ ctx.fillStyle = '#ffd166'; ctx.font = '600 11px "IBM Plex Mono", monospace'; ctx.textAlign = 'center'; ctx.fillText('aap', player.x, player.y - player.size - 10); }
+  if (player){ ctx.fillStyle = '#ffd166'; ctx.font = '600 11px "IBM Plex Mono", monospace'; ctx.textAlign = 'center'; ctx.fillText('you', player.x, player.y - player.size - 10); }
   // roof spool markers
   { const an = anchorFor('you'); ctx.fillStyle = '#ff4d7d'; ctx.beginPath(); ctx.arc(an.x, an.y, 4, 0, Math.PI * 2); ctx.fill(); }
   for (const a of ais) if (a.crossing) drawMeter(a);
