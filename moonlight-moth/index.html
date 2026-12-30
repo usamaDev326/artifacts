@@ -54,16 +54,16 @@ button.chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 <div class="hud top">
   <div class="title">
     <h1>Moonlight <span>Moth</span></h1>
-    <p>Haveli ka andhera kamra, ek shama. Jitna qareeb udo utne zyada points, lekin lau ko chhua to par jal jayenge.</p>
+    <p>A dark room in an old haveli, and one candle. The closer you fly, the more you score, but touch the flame and your wings burn.</p>
   </div>
   <div class="stats">
     <div class="row"><span class="chip">score <b id="sScore">0</b></span><span class="chip">best <b id="sBest">0</b></span><span class="chip"><b id="sMult">×0</b></span></div>
-    <div class="row"><span class="chip par">par <i><em id="sPar"></em></i></span><span class="chip" id="sWind">hawa –</span><button class="chip" id="soundBtn" type="button" aria-pressed="true">sound: on</button></div>
+    <div class="row"><span class="chip par">wings <i><em id="sPar"></em></i></span><span class="chip" id="sWind">wind –</span><button class="chip" id="soundBtn" type="button" aria-pressed="true">sound: on</button></div>
   </div>
 </div>
 
 <div class="hud bottom">
-  <div class="hints"><b>pointer / drag</b> se udo · lau ke <b>qareeb</b> = ×5 points · laal ghera = <b>jalna</b> · <b>hawa</b> aur <b>bhabak</b> se hoshiyar · doosre parwanon ko lau mein <b>dhakka</b> do</div>
+  <div class="hints"><b>pointer / drag</b> to fly · <b>close</b> to the flame = ×5 points · red ring = <b>burning</b> · watch for <b>gusts</b> and <b>flares</b> · <b>bump</b> rival moths into the flame</div>
   <div class="urdu" lang="ur">پروانہ اور شمع</div>
 </div>
 
@@ -141,7 +141,7 @@ $('soundBtn').addEventListener('click', e => {
 });
 
 /* ---------------- Game flow ---------------- */
-const SHOUTS = [['Shabash!', 'شاباش'], ['Wah wah!', 'واہ واہ'], ['Kamaal!', 'کمال'], ['Chha gaye!', 'چھا گئے'], ['Asli parwana!', 'اصلی پروانہ']];
+const SHOUTS = [['Shabash!', 'شاباش'], ['Wah wah!', 'واہ واہ'], ['Kamaal!', 'کمال'], ['Chha gaye!', 'چھا گئے'], ['True parwana!', 'اصلی پروانہ']];
 let milestoneIdx = 0;
 
 function reset(){
@@ -172,8 +172,8 @@ function burnRival(r){
   for (let i = 0; i < (reduceMotion ? 6 : 24); i++) sparks.push({ x: r.x, y: r.y, vx: rnd(-140, 140), vy: rnd(-180, 40), life: rnd(.3, .8) });
   for (let i = 0; i < 10; i++) smoke.push({ x: r.x, y: r.y, vx: rnd(-20, 20), vy: rnd(-70, -20), r: rnd(3, 8), life: rnd(0.8, 1.6) });
   sound.pop();
-  if (state === 'play' && T - r.lastBump < 1.6){ score += 100; shouts.push({ x: r.x, y: r.y, t: 0, text: 'Dhakka! +100', ur: 'دھکا' }); }
-  else shouts.push({ x: r.x, y: r.y, t: 0, text: 'Jal gaya', ur: '', small: true });
+  if (state === 'play' && T - r.lastBump < 1.6){ score += 100; shouts.push({ x: r.x, y: r.y, t: 0, text: 'Bumped! +100', ur: 'دھکا' }); }
+  else shouts.push({ x: r.x, y: r.y, t: 0, text: 'Burned', ur: '', small: true });
   spawnT = rnd(3, 6);
 }
 
@@ -251,7 +251,7 @@ function update(dt){
       if (Math.random() < dt * 30) smoke.push({ x: moth.x + rnd(-6, 6), y: moth.y, vx: rnd(-15, 15), vy: rnd(-60, -30), r: rnd(2, 5), life: rnd(0.5, 1) });
     } else par = Math.min(100, par + 4 * dt);
     if (par < 30) lowPar = true;
-    if (lowPar && par > 50 && burning === 0){ lowPar = false; shouts.push({ x: moth.x, y: moth.y, t: 0, text: 'Bal bal bache!', ur: 'بال بال بچے', small: true }); }
+    if (lowPar && par > 50 && burning === 0){ lowPar = false; shouts.push({ x: moth.x, y: moth.y, t: 0, text: 'That was close!', ur: 'بال بال بچے', small: true }); }
     score += mult * 10 * dt;
     if (score >= nextMilestone){
       const [en, ur] = SHOUTS[Math.min(SHOUTS.length - 1, milestoneIdx++)];
@@ -302,9 +302,9 @@ function update(dt){
 
 function hud(){
   $('sScore').textContent = Math.floor(score); $('sBest').textContent = best;
-  $('sMult').textContent = burning > 0 ? 'jal rahe!' : '×' + mult;
+  $('sMult').textContent = burning > 0 ? 'burning!' : '×' + mult;
   $('sPar').style.width = par + '%';
-  $('sWind').textContent = gust.phase === 'warn' ? 'hawa aa rahi…' : gust.phase === 'blow' ? `hawa ${gust.dir > 0 ? '→' : '←'}` : 'hawa –';
+  $('sWind').textContent = gust.phase === 'warn' ? 'gust coming…' : gust.phase === 'blow' ? `wind ${gust.dir > 0 ? '→' : '←'}` : 'wind –';
 }
 
 /* ---------------- Drawing ---------------- */
@@ -423,13 +423,13 @@ function draw(){
   if (state === 'play'){
     ctx.textAlign = 'center'; ctx.font = '600 13px "IBM Plex Mono", monospace';
     ctx.fillStyle = burning > 0 ? '#ff6b3d' : mult >= 5 ? '#ffd166' : mult > 0 ? 'rgba(255,243,228,.8)' : 'rgba(255,243,228,.4)';
-    ctx.fillText(burning > 0 ? 'jal rahe!' : mult > 0 ? '×' + mult : 'andhera ×0', moth.x, moth.y + 30);
+    ctx.fillText(burning > 0 ? 'burning!' : mult > 0 ? '×' + mult : 'too dark ×0', moth.x, moth.y + 30);
   }
   for (const s of shouts) drawShout(s);
   if (state === 'ready'){
     ctx.globalAlpha = 0.6 + Math.sin(T * 3) * 0.3; ctx.fillStyle = '#ffd166'; ctx.font = '500 13px "IBM Plex Mono", monospace'; ctx.textAlign = 'center';
-    ctx.fillText('drag / pointer se udo · lau ke qareeb = zyada points', flame.x, floorY + 34);
-    ctx.fillText('laal ghere ke andar par jalte hain', flame.x, floorY + 52); ctx.globalAlpha = 1;
+    ctx.fillText('drag to fly · closer = more points', flame.x, floorY + 34);
+    ctx.fillText('inside the red ring your wings burn', flame.x, floorY + 52); ctx.globalAlpha = 1;
   }
   if (state === 'over') drawOver();
 }
@@ -439,11 +439,11 @@ function drawOver(){
   ctx.fillStyle = `rgba(5,3,2,${0.55 * a})`; ctx.fillRect(0, 0, W, H);
   ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center';
   const cx = W / 2, cy = H * 0.4, big = Math.min(W * 0.12, 64);
-  ctx.font = `${big}px "Rozha One", Georgia, serif`; ctx.fillStyle = '#ffd166'; ctx.fillText('Par jal gaye', cx, cy - 30);
+  ctx.font = `${big}px "Rozha One", Georgia, serif`; ctx.fillStyle = '#ffd166'; ctx.fillText('Your wings burned', cx, cy - 30);
   ctx.font = `700 ${big * 0.42}px "Noto Nastaliq Urdu", serif`; ctx.fillStyle = '#fff3e4'; ctx.fillText('پر جل گئے', cx, cy + 12);
   ctx.font = '500 14px "IBM Plex Mono", monospace'; ctx.fillStyle = 'rgba(255,243,228,.85)';
-  ctx.fillText(`score ${Math.floor(score)}  ·  ${Math.floor(playT)}s shama ke paas`, cx, cy + 62);
-  ctx.fillText(Math.floor(score) >= best && best > 0 ? 'naya best!' : `best ${best}`, cx, cy + 86);
+  ctx.fillText(`score ${Math.floor(score)}  ·  ${Math.floor(playT)}s by the flame`, cx, cy + 62);
+  ctx.fillText(Math.floor(score) >= best && best > 0 ? 'new best!' : `best ${best}`, cx, cy + 86);
   if (overT > 0.8){ ctx.fillStyle = `rgba(255,209,102,${0.6 + Math.sin(T * 4) * 0.3})`; ctx.fillText('tap / space to fly again', cx, cy + 124); }
   ctx.restore();
 }
